@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sublimation Print Maker</title>
+<meta name="claude:search" content="A sublimation print layout tool. Upload a logo, choose a mug, tumbler, bottle or T-shirt, set the logo size in centimetres and download a mirrored A4 print sheet at 300 DPI as PDF or PNG. Shows the design on the item with handle and safe zones, and fits several copies per sheet with cut marks.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical print-shop tool, calm and exact
+   IDEA: a transfer sheet on the press table: item preview above, mirrored A4 sheet beside it
+   PICTURE: the live item strip with handle and safe zones, plus the A4 sheet
+   COLOUR and TYPE: white ground, ink black, sublimation magenta accent, cyan guides; Archivo
+   LAYOUT: preview left (first on phones), controls right, press guide band below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#141416,#ececef);--mut:light-dark(#5d5f66,#a2a4ab);--pan:light-dark(#f3f3f5,#1c1d22);--line:light-dark(#dcdce2,#30323a);--mag:#d81b72;--cy:#0a93c4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-bottom:6px solid var(--mag)}
+header h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+header p{margin:.5em 0 0;color:var(--mut);max-width:62ch}
+.wrap{max-width:1240px;margin:0 auto}
+</style>
+<header class="band"><div class="wrap">
+<h1>Sublimation print maker</h1>
+<p>Upload a logo, choose the item, set the size in centimetres. You get a mirrored A4 sheet at 300 DPI that prints at true size on your Epson L3252.</p>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--pan);border-radius:14px;padding:18px}
+.lab{font-size:13px;color:var(--mut);margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#itemBox{width:100%}
+#item{display:block;width:100%;border-radius:6px}
+.sheetRow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+@media(max-width:480px){.sheetRow{grid-template-columns:minmax(0,1fr)}}
+#sheet{display:block;width:210px;max-width:100%;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff}
+.stat{font-size:28px;font-weight:800;line-height:1.1}
+.warn{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:light-dark(#fde7f1,#3a1526);color:light-dark(#8a0f47,#ffb3d2);font-size:14px}
+.ok{background:light-dark(#e3f4fb,#0f2a35);color:light-dark(#075a78,#9fdcf3)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button,.btn{font:600 16px Archivo,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within{outline:3px solid var(--cy);outline-offset:2px}
+#out img{width:100%;max-width:360px;margin-top:10px;border:1px solid var(--line)}
+</style>
+<section class="band"><div class="wrap main">
+<div>
+  <div class="card">
+    <p class="lab"><span>On the item, as it will look</span><span id="dimTxt"></span></p>
+    <div id="itemBox"><canvas id="item" aria-label="Design preview on the item"></canvas></div>
+    <div id="warns"></div>
+    <div class="sheetRow">
+      <canvas id="sheet" aria-label="A4 print sheet preview"></canvas>
+      <div>
+        <p class="lab"><span id="sheetLab">A4 print sheet (mirrored)</span></p>
+        <div class="stat" id="fitTxt"></div>
+        <p id="fitSub" style="margin:.3em 0 0;color:var(--mut);font-size:14px"></p>
+        <div class="btns" id="nav" hidden>
+          <button class="alt" id="prev" aria-label="Previous sheet">‹</button>
+          <span id="navTxt" style="align-self:center;font-weight:600"></span>
+          <button class="alt" id="next" aria-label="Next sheet">›</button>
+        </div>
+        <div class="btns">
+          <button id="bPdf">Download PDF</button>
+          <button id="bPng" class="alt">PNG 300 DPI</button>
+        </div>
+        <p id="dlMsg" style="font-size:14px;color:var(--mut);margin:.6em 0 0"></p>
+        <div id="out" hidden><p style="font-size:14px;margin:.6em 0 0">Saving isn't available here. Press and hold (or right click) the sheet below to save it, then print it at 100% size.</p><img alt="Print sheet"></div>
+      </div>
+    </div>
+  </div>
+  <style>
+  .q{margin-top:18px}.q h2{font-size:22px;margin-bottom:4px}
+  .qr{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .qr img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--line)}
+  .qr b{display:block;font-size:15px}.qr small{color:var(--mut);font-size:13px}
+  .qty{display:flex;align-items:center;gap:6px}.qty button{min-height:40px;min-width:40px;padding:0;font-size:18px}
+  .qty span{min-width:2ch;text-align:center;font-weight:700}
+  </style>
+  <div class="card q" id="qCard">
+    <h2>Sheet list</h2>
+    <p style="margin:0 0 8px;color:var(--mut);font-size:14px" id="qHint">Add designs from the panel. Different items and logos are packed together on the fewest A4 sheets.</p>
+    <div id="qList"></div>
+    <div class="btns" id="qBtns" hidden>
+      <button id="bFill">Fill empty space with current design</button>
+      <button class="alt" id="bClear">Clear list</button>
+    </div>
+    <p id="qMsg" style="font-size:14px;color:var(--mut);margin:.6em 0 0"></p>
+  </div>
+</div>
+
+<style>
+.ctl{display:grid;gap:16px}
+.f label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.add{background:var(--bg);border-radius:12px;padding:14px;border:1.5px solid var(--mag)}
+select,input[type=number],input[type=text]{width:100%;font:16px Archivo,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--mag);min-height:32px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.drop{display:flex;align-items:center;gap:14px;border:2px dashed var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.drop.on{border-color:var(--mag)}
+.drop img{width:56px;height:56px;object-fit:contain;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/12px 12px;border-radius:6px}
+.drop b{display:block}.drop small{color:var(--mut)}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:36px}
+.chk input{width:20px;height:20px;accent-color:var(--mag)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:0 12px;font-size:14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:#fff}
+.val{float:right;font-weight:400;color:var(--mut)}
+</style>
+<div class="card ctl">
+  <label class="drop" id="drop"><img id="thumb" alt=""><span><b>Upload logo</b><small id="logoName">Sample logo loaded. PNG with transparent background works best.</small></span><input type="file" id="file" accept="image/*" hidden></label>
+  <div class="f"><label for="prod">Item</label><select id="prod"></select></div>
+  <div class="two" id="sizeRow">
+    <div class="f"><label for="w">Print width (cm)</label><input type="number" id="w" step="0.1" min="2" max="29"></div>
+    <div class="f"><label for="h">Print height (cm)</label><input type="number" id="h" step="0.1" min="2" max="29"></div>
+  </div>
+  <div class="f" id="placeRow"><label>Logo position</label><div class="seg" id="place"></div></div>
+  <div class="f"><label for="lw">Logo width <span class="val" id="lwTxt"></span></label><input type="range" id="lw" min="1" max="20" step="0.1"></div>
+  <div class="f" id="gapRow"><label for="gap">Space between repeats <span class="val" id="gapTxt"></span></label><input type="range" id="gap" min="0.5" max="8" step="0.1"></div>
+  <div class="two" id="offRow">
+    <div class="f"><label for="dx">Move sideways <span class="val" id="dxTxt"></span></label><input type="range" id="dx" step="0.1"></div>
+    <div class="f"><label for="dy">Move up/down <span class="val" id="dyTxt"></span></label><input type="range" id="dy" step="0.1"></div>
+  </div>
+  <div id="bgRow" class="chk"><input type="checkbox" id="bg"><label for="bg">Fill background colour</label><input type="color" id="bgc" value="#111111" style="width:44px;height:32px;border:0;background:none"></div>
+  <div class="add">
+    <div class="two">
+      <div class="f"><label for="addQty">How many</label><input type="number" id="addQty" value="1" min="1" max="99"></div>
+      <div class="f"><label for="addLbl">Name on margin</label><input type="text" id="addLbl" maxlength="40" placeholder="Optional"></div>
+    </div>
+    <button id="bAdd" style="width:100%;margin-top:12px;background:var(--mag);color:#fff">Add to sheet list</button>
+    <p style="font-size:13px;color:var(--mut);margin:.5em 0 0">The name prints small beside the design, outside the cut marks, so prints never get mixed up.</p>
+  </div>
+  <div class="two">
+    <div class="f" id="copiesF"><label for="copies">Copies on sheet</label><select id="copies"></select></div>
+    <div>
+      <div class="chk"><input type="checkbox" id="mirror" checked><label for="mirror">Mirror for transfer</label></div>
+      <div class="chk"><input type="checkbox" id="marks" checked><label for="marks">Cut marks</label></div>
+      <div class="chk"><input type="checkbox" id="trim" checked><label for="trim">Trim empty edges</label></div>
+    </div>
+  </div>
+</div>
+</div></section>
+
+<style>
+.guide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:760px){.guide{grid-template-columns:minmax(0,1fr)}}
+.guide h2{font-size:24px;margin-bottom:10px}
+.guide ol{margin:0;padding-left:1.3em}.guide li{margin:.35em 0}
+.band.g{background:var(--pan)}
+</style>
+<section class="band g"><div class="wrap guide">
+  <div><h2>Printing on the L3252</h2><ol>
+    <li>Open the PDF and print at <b>Actual size / 100%</b>. Never use "Fit to page", it shrinks the design.</li>
+    <li>Paper type: Premium Glossy or what your ink supplier recommends. Quality: High.</li>
+    <li>Load the sublimation paper with the bright white side up for printing.</li>
+    <li>Colours look dull on paper. They become vivid only after pressing.</li>
+    <li>Cut along the marks, leaving a few millimetres around the design.</li>
+  </ol></div>
+  <div><h2 id="pressH">Pressing</h2><ol id="pressL"></ol></div>
+</div></section>
+
+<script>
+{
+const CM=300/2.54, A4W=21, A4H=29.7, M=0.5, G=0.5;
+const P={
+ mug11:{n:'Mug 11oz',k:'wrap',w:20,h:9,hd:2.5,lw:7.5},
+ mug15:{n:'Mug 15oz',k:'wrap',w:21.5,h:10,hd:2.5,lw:8.5},
+ tumb:{n:'Skinny tumbler 20oz (A4 max 20 cm tall)',k:'wrap',w:23.5,h:20,hd:0,lw:8},
+ bottle:{n:'Water bottle (measure yours)',k:'wrap',w:21,h:15,hd:0,lw:7},
+ chest:{n:'T-shirt chest logo',k:'logo',lw:9},
+ front:{n:'T-shirt front or back (A4 max)',k:'logo',lw:20},
+ small:{n:'Sleeve, cap or small item',k:'logo',lw:6}
+};
+const PRESS={
+ wrap:['Use white sublimation mugs or coated blanks only.','Tape the paper tight with heat tape, printed side touching the mug, the gap at the handle.','Mug press: 190 to 200°C for 160 to 180 seconds.','Remove the paper while hot, with gloves. Let the mug cool.'],
+ tumb:['Use coated sublimation tumblers only.','Wrap tightly with heat tape or shrink wrap, printed side in.','Tumbler press: 180 to 190°C for 60 to 90 seconds; ovens need longer, test first.','Bottles: wrap a paper strip round it, mark the overlap, subtract 0.5 cm for the width. Height is the straight part only.'],
+ logo:['Use polyester (65% or more), white or light coloured shirts.','Pre-press the shirt for 5 seconds to remove moisture and creases.','Place the print face down, cover with baking paper.','Press at 195 to 200°C for 45 to 60 seconds, medium pressure. Peel while hot.']
+};
+const $=id=>document.getElementById(id);
+let S={p:'mug11',w:20,h:9,hd:2.5,lw:7.5,place:'center',gap:2,dx:0,dy:0,bg:false,bgc:'#111111',mirror:true,marks:true,trim:true,copies:0};
+try{const s=JSON.parse(localStorage.getItem('subli-v1')||'null');if(s&&P[s.p])S=Object.assign(S,s)}catch(e){}
+let SRC=null,L=null,DL=null,raf=0;
+
+$('prod').innerHTML=Object.entries(P).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+const PL=[['center','Front (opposite handle)'],['left','Left side'],['right','Right side'],['both','Both sides'],['repeat','Repeat around']];
+$('place').innerHTML=PL.map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('');
+
+function sampleLogo(){
+  const c=document.createElement('canvas');c.width=900;c.height=900;const x=c.getContext('2d');
+  x.fillStyle='#d81b72';x.beginPath();x.arc(450,450,430,0,7);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.arc(450,450,340,0,7);x.fill();
+  x.fillStyle='#141416';x.font='800 150px Archivo,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.fillText('YOUR',450,385);x.fillStyle='#0a93c4';x.fillText('LOGO',450,525);return c;
+}
+function prep(){
+  if(!SRC)return;
+  let w=SRC.naturalWidth||SRC.width,h=SRC.naturalHeight||SRC.height;const sc=Math.min(1,4000/Math.max(w,h));
+  w=Math.round(w*sc);h=Math.round(h*sc);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(SRC,0,0,w,h);
+  if(!S.trim){L=c;return}
+  const d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let i=0;i<w;i++){const o=(y*w+i)*4;if(d[o+3]>16&&!(d[o]>245&&d[o+1]>245&&d[o+2]>245)){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0){L=c;return}
+  const t=document.createElement('canvas');t.width=x1-x0+1;t.height=y1-y0+1;t.getContext('2d').drawImage(c,-x0,-y0);L=t;
+}
+const pr=()=>P[S.p], asp=()=>L?L.width/L.height:1, lh=()=>S.lw/asp();
+function dims(){return pr().k==='logo'?{w:S.lw,h:lh()}:{w:S.w,h:S.h}}
+function xs(W){
+  if(pr().k==='logo')return [W/2];
+  const q={center:[W/2],left:[W/4],right:[W*3/4],both:[W/4,W*3/4]}[S.place];if(q)return q;
+  const st=S.lw+S.gap,n=Math.max(1,Math.floor((W-S.hd+S.gap)/st));return Array.from({length:n},(_,i)=>W/2+(i-(n-1)/2)*st);
+}
+function render(ctx,k){
+  const d=dims();
+  if(S.bg&&pr().k==='wrap'){ctx.fillStyle=S.bgc;ctx.fillRect(0,0,d.w*k,d.h*k)}
+  if(!L)return;ctx.imageSmoothingQuality='high';
+  const off=pr().k==='wrap';
+  for(const x of xs(d.w)){const cx=x+(off?S.dx:0),cy=d.h/2+(off?S.dy:0);ctx.drawImage(L,(cx-S.lw/2)*k,(cy-lh()/2)*k,S.lw*k,lh()*k)}
+}
+function layout(){
+  const d=dims(),uw=A4W-2*M,uh=A4H-2*M;
+  const f=(w,h)=>({c:Math.floor((uw+G+1e-6)/(w+G)),r:Math.floor((uh+G+1e-6)/(h+G))});
+  const a=f(d.w,d.h),b=f(d.h,d.w);const rot=b.c*b.r>a.c*a.r;const g=rot?b:a;const max=g.c*g.r;
+  if(!max)return null;
+  return{rot,c:g.c,r:g.r,max,n:S.copies>0?Math.min(S.copies,max):max,iw:rot?d.h:d.w,ih:rot?d.w:d.h,d};
+}
+function compose(k){
+  const cv=document.createElement('canvas');cv.width=Math.round(A4W*k);cv.height=Math.round(A4H*k);
+  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+  const Lo=layout();if(!Lo)return cv;
+  const dc=document.createElement('canvas');dc.width=Math.max(1,Math.round(Lo.d.w*k));dc.height=Math.max(1,Math.round(Lo.d.h*k));
+  render(dc.getContext('2d'),dc.width/Lo.d.w);
+  let mc=dc;if(S.mirror){mc=document.createElement('canvas');mc.width=dc.width;mc.height=dc.height;const m=mc.getContext('2d');m.translate(mc.width,0);m.scale(-1,1);m.drawImage(dc,0,0)}
+  const cols=Math.min(Lo.c,Lo.n),gw=cols*Lo.iw+(cols-1)*G,ox=(A4W-gw)/2;
+  for(let i=0;i<Lo.n;i++){
+    const X=ox+(i%Lo.c)*(Lo.iw+G),Y=M+Math.floor(i/Lo.c)*(Lo.ih+G);
+    x.save();
+    if(Lo.rot){x.translate((X+Lo.iw)*k,Y*k);x.rotate(Math.PI/2)}else x.translate(X*k,Y*k);
+    x.drawImage(mc,0,0,Lo.d.w*k,Lo.d.h*k);x.restore();
+    if(S.marks)marks(x,X,Y,Lo.iw,Lo.ih,k);
+  }
+  return cv;
+}
+function marks(x,X,Y,iw,ih,k){x.strokeStyle='#9a9a9a';x.lineWidth=Math.max(1,.02*k);const o=.05,l=.18;x.beginPath();
+  for(const [px,py,sx,sy] of [[X,Y,-1,-1],[X+iw,Y,1,-1],[X,Y+ih,-1,1],[X+iw,Y+ih,1,1]]){
+    x.moveTo((px+sx*o)*k,py*k);x.lineTo((px+sx*(o+l))*k,py*k);x.moveTo(px*k,(py+sy*o)*k);x.lineTo(px*k,(py+sy*(o+l))*k)}
+  x.stroke()}
+
+/* gang sheets: MaxRects packing of mixed items across A4 sheets */
+let Q=[],SHEETS=[],SH=0,DB=null;const IMG=new Map(),URLS=new Map(),UW=A4W-2*M,UH=A4H-2*M;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qMsg=t=>{$('qMsg').textContent=t};
+function expand(){const a=[];for(const e of Q)for(let i=0;i<e.qty;i++)a.push(e);return a.sort((p,q)=>Math.max(q.w,q.h)-Math.max(p.w,p.h)||q.w*q.h-p.w*p.h)}
+function fit(b,w,h){let best=null;for(const f of b.fr)for(const [W,H,r] of [[w,h,false],[h,w,true]]){if(W<=f.w+1e-6&&H<=f.h+1e-6){
+  const s=Math.min(f.w-W,f.h-H),l=Math.max(f.w-W,f.h-H);if(!best||s<best.s-1e-9||(Math.abs(s-best.s)<1e-9&&l<best.l))best={x:f.x,y:f.y,w:W,h:H,rot:r,s,l}}}return best}
+function cut(b,r){const o=[],E=1e-9;for(const f of b.fr){
+  if(r.x>=f.x+f.w-E||r.x+r.w<=f.x+E||r.y>=f.y+f.h-E||r.y+r.h<=f.y+E){o.push(f);continue}
+  if(r.x>f.x+E)o.push({x:f.x,y:f.y,w:r.x-f.x,h:f.h});
+  if(r.x+r.w<f.x+f.w-E)o.push({x:r.x+r.w,y:f.y,w:f.x+f.w-r.x-r.w,h:f.h});
+  if(r.y>f.y+E)o.push({x:f.x,y:f.y,w:f.w,h:r.y-f.y});
+  if(r.y+r.h<f.y+f.h-E)o.push({x:f.x,y:r.y+r.h,w:f.w,h:f.y+f.h-r.y-r.h})}
+  const same=(a,c)=>Math.abs(a.x-c.x)<1e-6&&Math.abs(a.y-c.y)<1e-6&&Math.abs(a.w-c.w)<1e-6&&Math.abs(a.h-c.h)<1e-6;
+  b.fr=o.filter((a,i)=>!o.some((c,j)=>j!==i&&a.x>=c.x-1e-6&&a.y>=c.y-1e-6&&a.x+a.w<=c.x+c.w+1e-6&&a.y+a.h<=c.y+c.h+1e-6&&(j<i||!same(a,c))))}
+function pack(list){const bins=[];for(const e of list){const w=e.w+G,h=e.h+G;let p=null,b=null;
+  for(const c of bins){p=fit(c,w,h);if(p){b=c;break}}
+  if(!p){b={pl:[],fr:[{x:0,y:0,w:UW+G,h:UH+G}]};p=fit(b,w,h);if(!p)continue;bins.push(b)}
+  b.pl.push({e,x:p.x,y:p.y,w:p.w-G,h:p.h-G,rot:p.rot});cut(b,p)}return bins}
+function composeQ(b,k){
+  const cv=document.createElement('canvas');cv.width=Math.round(A4W*k);cv.height=Math.round(A4H*k);
+  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);if(!b)return cv;
+  const mx=Math.max(...b.pl.map(p=>p.x+p.w)),ox=M+(UW-mx)/2;x.imageSmoothingQuality='high';
+  for(const p of b.pl){const X=ox+p.x,Y=M+p.y,im=IMG.get(p.e.id);x.save();
+    if(p.rot){x.translate((X+p.w)*k,Y*k);x.rotate(Math.PI/2)}else x.translate(X*k,Y*k);
+    if(S.mirror){x.translate(p.e.w*k,0);x.scale(-1,1)}
+    if(im)x.drawImage(im,0,0,p.e.w*k,p.e.h*k);x.restore();
+    if(S.marks)marks(x,X,Y,p.w,p.h,k);
+    if(p.e.label){x.fillStyle='#777';x.font=`${.22*k}px Archivo,sans-serif`;x.textBaseline='top';x.fillText(p.e.label,(X+.25)*k,(Y+p.h+.12)*k,Math.max(1,(p.w-.3)*k))}}
+  return cv;
+}
+function idb(){return new Promise(r=>{try{const q=indexedDB.open('subli',1);q.onupgradeneeded=()=>q.result.createObjectStore('q',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function saveQ(){try{if(!DB)return;const s=DB.transaction('q','readwrite').objectStore('q');s.clear();Q.forEach((e,i)=>s.put(Object.assign({},e,{ord:i})))}catch(e){}}
+async function loadQ(){DB=await idb();if(!DB)return;
+  const all=await new Promise(r=>{try{const q=DB.transaction('q').objectStore('q').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}});
+  all.sort((a,b)=>a.ord-b.ord);for(const e of all){try{IMG.set(e.id,await createImageBitmap(e.blob))}catch(_){continue}delete e.ord;Q.push(e)}
+  if(all.length)qMsg('Your saved sheet list was restored.');update()}
+async function addCur(n,lbl){const d=dims();if(!layout()){qMsg('This size does not fit on A4. Make it smaller first.');return null}
+  const c=document.createElement('canvas');c.width=Math.round(d.w*CM);c.height=Math.round(d.h*CM);render(c.getContext('2d'),c.width/d.w);
+  const blob=await toBlob(c,'image/png');
+  const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:pr().n,label:lbl,w:+d.w.toFixed(2),h:+d.h.toFixed(2),qty:n,blob};
+  IMG.set(e.id,c);Q.push(e);return e}
+function renderQ(){const has=Q.length>0;$('qBtns').hidden=!has;$('qHint').hidden=has;$('copiesF').style.display=has?'none':'';
+  $('qList').innerHTML=Q.map(e=>{if(!URLS.has(e.id))URLS.set(e.id,URL.createObjectURL(e.blob));
+    return `<div class="qr" data-id="${esc(e.id)}"><img src="${URLS.get(e.id)}" alt=""><div><b>${esc(e.name)}</b><small>${e.w.toFixed(1)} × ${e.h.toFixed(1)} cm${e.label?', '+esc(e.label):''}</small></div><div class="qty"><button class="alt" data-a="-" aria-label="One less">−</button><span>${e.qty}</span><button class="alt" data-a="+" aria-label="One more">+</button><button class="alt" data-a="x" aria-label="Remove">×</button></div></div>`}).join('')}
+function drawItem(){
+  const cv=$('item'),box=$('itemBox'),d=dims(),dpr=window.devicePixelRatio||1;
+  let cw=box.clientWidth,k=cw/d.w;if(d.h*k>440){k=440/d.h;cw=d.w*k}
+  cv.style.width=cw+'px';cv.style.height=d.h*k+'px';cv.width=Math.round(cw*dpr);cv.height=Math.round(d.h*k*dpr);
+  const x=cv.getContext('2d');x.scale(dpr,dpr);x.fillStyle='#fff';x.fillRect(0,0,cw,d.h*k);
+  render(x,k);
+  if(pr().k==='wrap'){
+    if(S.hd>0){const hz=S.hd/2*k;x.fillStyle='rgba(216,27,114,.16)';x.fillRect(0,0,hz,d.h*k);x.fillRect(cw-hz,0,hz,d.h*k);
+      x.save();x.fillStyle='#d81b72';x.font='600 12px Archivo,sans-serif';x.translate(hz/2+4,d.h*k/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillText('handle',0,0);x.restore()}
+    x.setLineDash([5,4]);x.strokeStyle='#0a93c4';x.lineWidth=1;x.beginPath();
+    x.moveTo(0,.5*k);x.lineTo(cw,.5*k);x.moveTo(0,(d.h-.5)*k);x.lineTo(cw,(d.h-.5)*k);x.stroke();
+    x.setLineDash([2,4]);x.strokeStyle='rgba(10,147,196,.6)';x.beginPath();x.moveTo(cw/2,0);x.lineTo(cw/2,d.h*k);x.stroke();x.setLineDash([]);
+  }
+  x.strokeStyle='#bbb';x.strokeRect(.5,.5,cw-1,d.h*k-1);
+}
+function warnings(){
+  const w=[],d=dims();
+  if(L){const dpi=L.width/(S.lw/2.54);if(dpi<150)w.push(`Logo image is only about ${Math.round(dpi)} DPI at this size. It may print blurry; upload a larger file or make it smaller.`)}
+  if(pr().k==='wrap'){
+    const half=S.lw/2,top=d.h/2+S.dy-lh()/2,bot=d.h/2+S.dy+lh()/2;
+    if(top<.5||bot>d.h-.5)w.push('Logo goes past the top or bottom safe line. Mug rims and bases often print faded there.');
+    const X=xs(d.w).map(v=>v+S.dx);
+    if(S.hd>0&&X.some(v=>v-half<S.hd/2||v+half>d.w-S.hd/2))w.push('Logo runs into the handle zone and will be cut off.');
+    else if(X.some(v=>v-half<0||v+half>d.w))w.push('Logo runs past the edge of the print area.');
+  }
+  if(!layout())w.push(`This size (${d.w.toFixed(1)} × ${d.h.toFixed(1)} cm) does not fit on A4 with margins. Reduce it to fit within 20 × 28.7 cm.`);
+  $('warns').innerHTML=w.length?w.map(t=>`<p class="warn">${t}</p>`).join(''):'<p class="warn ok">Ready to print.</p>';
+}
+function drawSheet(){
+  const cv=$('sheet'),cw=cv.clientWidth||210,dpr=window.devicePixelRatio||1,k=cw/A4W*dpr;
+  renderQ();
+  if(Q.length){
+    SHEETS=pack(expand());SH=Math.min(SH,Math.max(0,SHEETS.length-1));const s=composeQ(SHEETS[SH],k);
+    cv.width=s.width;cv.height=s.height;cv.style.height=cw*A4H/A4W+'px';cv.getContext('2d').drawImage(s,0,0);
+    const placed=SHEETS.reduce((a,b)=>a+b.pl.length,0),want=Q.reduce((a,e)=>a+e.qty,0),
+      used=SHEETS.reduce((a,b)=>a+b.pl.reduce((c,p)=>c+p.w*p.h,0),0),pct=SHEETS.length?Math.round(used/(SHEETS.length*UW*UH)*100):0;
+    $('sheetLab').textContent='Gang sheet (mirrored)';
+    $('fitTxt').textContent=`${placed} prints on ${SHEETS.length} sheet${SHEETS.length===1?'':'s'}`;
+    $('fitSub').textContent=`${pct}% of the paper is used.${want>placed?` ${want-placed} too big for A4 and left out.`:''}`;
+    $('nav').hidden=SHEETS.length<2;$('navTxt').textContent=`Sheet ${SH+1} of ${SHEETS.length}`;
+    $('bPdf').textContent=SHEETS.length>1?'Download PDF (all sheets)':'Download PDF';$('bPng').textContent='PNG (this sheet)';
+    return;
+  }
+  $('nav').hidden=true;$('sheetLab').textContent='A4 print sheet (mirrored)';$('bPdf').textContent='Download PDF';$('bPng').textContent='PNG 300 DPI';
+  const s=compose(k);
+  cv.width=s.width;cv.height=s.height;cv.style.height=cw*A4H/A4W+'px';cv.getContext('2d').drawImage(s,0,0);
+  const Lo=layout(),d=dims();
+  $('fitTxt').textContent=Lo?`${Lo.n} per sheet`:'Too big for A4';
+  $('fitSub').textContent=Lo?`Each print ${d.w.toFixed(1)} × ${d.h.toFixed(1)} cm${Lo.rot?', turned sideways to fit more':''}. Up to ${Lo.max} fit.`:'';
+  const cur=$('copies').value;$('copies').innerHTML='<option value="0">Fill the sheet</option>'+Array.from({length:Lo?Lo.max:0},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+  $('copies').value=S.copies>0&&Lo&&S.copies<=Lo.max?String(S.copies):'0';
+}
+function sync(){
+  const p=pr(),wr=p.k==='wrap',d=dims();
+  $('prod').value=S.p;$('w').value=S.w;$('h').value=S.h;
+  for(const id of['sizeRow','placeRow','offRow','bgRow'])$(id).style.display=wr?'':'none';
+  $('gapRow').style.display=wr&&S.place==='repeat'?'':'none';
+  for(const b of $('place').children)b.setAttribute('aria-pressed',b.dataset.k===S.place);
+  const mx=wr?Math.min(S.w,(S.h-.2)*asp()):Math.min(28.7*asp(),20);
+  $('lw').max=Math.max(1,mx).toFixed(1);if(S.lw>mx)S.lw=+mx.toFixed(1);$('lw').value=S.lw;
+  $('lwTxt').textContent=`${S.lw.toFixed(1)} cm wide × ${lh().toFixed(1)} cm tall`;
+  $('gap').value=S.gap;$('gapTxt').textContent=S.gap.toFixed(1)+' cm';
+  $('dx').min=-S.w/2;$('dx').max=S.w/2;$('dx').value=S.dx;$('dxTxt').textContent=S.dx.toFixed(1)+' cm';
+  $('dy').min=-S.h/2;$('dy').max=S.h/2;$('dy').value=S.dy;$('dyTxt').textContent=S.dy.toFixed(1)+' cm';
+  $('bg').checked=S.bg;$('bgc').value=S.bgc;$('mirror').checked=S.mirror;$('marks').checked=S.marks;$('trim').checked=S.trim;
+  $('dimTxt').textContent=`${d.w.toFixed(1)} × ${d.h.toFixed(1)} cm`;
+  const pk=p.k==='logo'?'logo':(S.p==='mug11'||S.p==='mug15'?'wrap':'tumb');
+  $('pressH').textContent='Pressing: '+p.n;$('pressL').innerHTML=PRESS[pk].map(t=>`<li>${t}</li>`).join('');
+}
+function update(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{sync();drawItem();drawSheet();warnings();try{localStorage.setItem('subli-v1',JSON.stringify(S))}catch(e){}})}
+
+function setLogo(src,name){SRC=src;prep();
+  $('thumb').src=(src.src)||src.toDataURL();$('logoName').textContent=name;$('out').hidden=true;
+  const mx=pr().k==='wrap'?Math.min(S.w,(S.h-.2)*asp()):20;if(S.lw>mx)S.lw=+mx.toFixed(1);update()}
+function loadFile(f){if(!f||!f.type.startsWith('image/'))return;const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>setLogo(im,`${f.name} (${im.naturalWidth} × ${im.naturalHeight} px)`);im.onerror=()=>{$('logoName').textContent='Could not read that image. Try PNG or JPG.'};im.src=u}
+$('file').onchange=e=>loadFile(e.target.files[0]);
+const dr=$('drop');dr.ondragover=e=>{e.preventDefault();dr.classList.add('on')};dr.ondragleave=()=>dr.classList.remove('on');
+dr.ondrop=e=>{e.preventDefault();dr.classList.remove('on');loadFile(e.dataTransfer.files[0])};
+
+$('prod').onchange=e=>{const p=P[e.target.value];S.p=e.target.value;S.dx=0;S.dy=0;S.copies=0;
+  if(p.k==='wrap'){S.w=p.w;S.h=p.h;S.hd=p.hd;S.lw=Math.min(p.lw,(p.h-1)*asp())}else{S.lw=Math.min(p.lw,28.7*asp())}update()};
+const num=(id,key,min,max)=>$(id).addEventListener('change',e=>{let v=parseFloat(e.target.value);if(isNaN(v))v=S[key];S[key]=Math.min(max,Math.max(min,v));update()});
+num('w','w',2,29);num('h','h',2,29);
+for(const id of['lw','gap','dx','dy'])$(id).addEventListener('input',e=>{S[id]=parseFloat(e.target.value);update()});
+$('place').onclick=e=>{const b=e.target.closest('button');if(b){S.place=b.dataset.k;S.dx=0;update()}};
+for(const id of['bg','mirror','marks'])$(id).onchange=e=>{S[id]=e.target.checked;update()};
+$('trim').onchange=e=>{S.trim=e.target.checked;prep();update()};
+$('bgc').oninput=e=>{S.bgc=e.target.value;update()};
+$('copies').onchange=e=>{S.copies=+e.target.value;update()};
+new ResizeObserver(()=>update()).observe($('itemBox'));
+
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(const v of b)c=t[(c^v)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
+function addPhys(u){const ch=new Uint8Array(21),dv=new DataView(ch.buffer);dv.setUint32(0,9);ch.set([112,72,89,115],4);dv.setUint32(8,11811);dv.setUint32(12,11811);ch[16]=1;dv.setUint32(17,CRC(ch.subarray(4,17)));
+  const o=new Uint8Array(u.length+21);o.set(u.subarray(0,33));o.set(ch,33);o.set(u.subarray(33),54);return o}
+function makePdf(pages){
+  const en=new TextEncoder(),parts=[],offs=[];let pos=0;const add=s=>{const b=typeof s==='string'?en.encode(s):s;parts.push(b);pos+=b.length};
+  const obj=(n,body)=>{offs[n]=pos;add(`${n} 0 obj\n${body}\nendobj\n`)};const N=2+pages.length*3;
+  add('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,`<< /Type /Pages /Kids [${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] /Count ${pages.length} >>`);
+  pages.forEach((p,i)=>{const a=3+i*3;
+    obj(a,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${a+1} 0 R >> >> /Contents ${a+2} 0 R >>`);
+    offs[a+1]=pos;add(`${a+1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);add(p.jpg);add('\nendstream\nendobj\n');
+    const c='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';obj(a+2,`<< /Length ${c.length} >>\nstream\n${c}\nendstream`)});
+  const xr=pos;add(`xref\n0 ${N+1}\n0000000000 65535 f \n`+offs.slice(1,N+1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join(''));
+  add(`trailer\n<< /Size ${N+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts);
+}
+const toBlob=(cv,t,q)=>new Promise(r=>cv.toBlob(r,t,q));
+async function exp(kind){
+  const gang=Q.length>0;
+  if(gang?!SHEETS.length:!layout()){$('dlMsg').textContent='Make the print smaller so it fits on A4 first.';return}
+  $('dlMsg').textContent='Preparing 300 DPI sheets...';
+  const cv=gang?composeQ(SHEETS[SH],CM):compose(CM),name=gang?'gang-sheet-'+(SH+1):S.p+'-'+dims().w.toFixed(1)+'x'+dims().h.toFixed(1)+'cm';let data,fn;
+  if(kind==='pdf'){const pages=[];
+    for(const c of gang?SHEETS.map(b=>composeQ(b,CM)):[cv]){const b=await toBlob(c,'image/jpeg',.95);pages.push({jpg:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height})}
+    data=makePdf(pages);fn=(gang?`gang-${SHEETS.length}-sheets`:name)+'.pdf'}
+  else{const b=await toBlob(cv,'image/png');data=new Blob([addPhys(new Uint8Array(await b.arrayBuffer()))]);fn=name+'.png'}
+  const fallback=async()=>{const b=kind==='pdf'?await toBlob(cv,'image/png'):data;$('out').querySelector('img').src=URL.createObjectURL(b);$('out').hidden=false;$('dlMsg').textContent=''};
+  if(!window.claude){const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);$('dlMsg').textContent='Downloaded. Print it at 100% size.';return}
+  if(!DL)return fallback();
+  try{await DL.save({filename:fn,data});$('dlMsg').textContent='Saved. Print it at 100% size.'}
+  catch(e){const c=e&&e.code;if(c==='declined')$('dlMsg').textContent='Download cancelled.';else if(c==='rate_limited')$('dlMsg').textContent='Another save is open. Try again in a moment.';else fallback()}
+}
+$('bAdd').onclick=async()=>{const n=Math.max(1,Math.min(99,parseInt($('addQty').value)||1)),e=await addCur(n,$('addLbl').value.trim());
+  if(e){$('addLbl').value='';$('addQty').value=1;saveQ();update();qMsg(`Added ${n} × ${e.name}.`)}};
+$('bFill').onclick=async()=>{const before=pack(expand()).length,e=await addCur(1,$('addLbl').value.trim());if(!e)return;
+  if(pack(expand()).length>before)e.qty=0;else while(e.qty<200){e.qty++;if(pack(expand()).length>before){e.qty--;break}}
+  if(!e.qty){Q.pop();IMG.delete(e.id);qMsg('No room left for this design on the current sheets.')}else{saveQ();qMsg(`Added ${e.qty} copies into the empty space.`)}update()};
+let clr=0;$('bClear').onclick=()=>{if(Date.now()-clr>3000){clr=Date.now();$('bClear').textContent='Tap again to clear';setTimeout(()=>{$('bClear').textContent='Clear list'},3000);return}
+  for(const u of URLS.values())URL.revokeObjectURL(u);URLS.clear();IMG.clear();Q=[];SH=0;saveQ();$('bClear').textContent='Clear list';qMsg('List cleared.');update()};
+$('qList').onclick=e=>{const b=e.target.closest('button'),r=e.target.closest('.qr');if(!b||!r)return;const it=Q.find(q=>q.id===r.dataset.id);if(!it)return;
+  if(b.dataset.a==='+')it.qty=Math.min(99,it.qty+1);else if(b.dataset.a==='-')it.qty--;
+  if(b.dataset.a==='x'||it.qty<1){Q=Q.filter(q=>q!==it);IMG.delete(it.id);const u=URLS.get(it.id);if(u){URL.revokeObjectURL(u);URLS.delete(it.id)}}
+  saveQ();update()};
+$('prev').onclick=()=>{SH=Math.max(0,SH-1);update()};$('next').onclick=()=>{SH=Math.min(SHEETS.length-1,SH+1);update()};
+$('bPdf').onclick=()=>exp('pdf');$('bPng').onclick=()=>exp('png');
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
+
+setLogo(sampleLogo(),'Sample logo loaded. PNG with transparent background works best.');
+loadQ();
+if(document.fonts)document.fonts.ready.then(()=>{if($('logoName').textContent.startsWith('Sample'))setLogo(sampleLogo(),$('logoName').textContent)});
+}
+</script>
+</body>
+</html>
