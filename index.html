@@ -343,10 +343,11 @@ textarea{width:100%;min-height:160px;padding:10px 12px;border-radius:2px;border:
       <p class="hint" id="lbMsg"></p>
     </div>
     <div id="bp" class="bt" hidden>
-      <p class="hint">Enter what each supplier charges you. The quote picks the cheapest price automatically, and you can switch supplier per line.</p>
-      <div><p class="lab">Suppliers</p><div class="scrollx"><table class="tbl" id="pS"></table></div><button class="btn alt" id="pSAdd" style="margin-top:8px">Add supplier</button></div>
-      <div><p class="lab">Blank prices (per piece)</p><div class="scrollx"><table class="tbl" id="pB"></table></div><button class="btn alt" id="pBAdd" style="margin-top:8px">Add blank price</button></div>
-      <div><p class="lab">Print prices (per sheet)</p><div class="scrollx"><table class="tbl" id="pP"></table></div><button class="btn alt" id="pPAdd" style="margin-top:8px">Add print price</button></div>
+      <p class="hint">One row per supplier with what they charge you. Leave a box empty if that supplier does not offer it. In the Quote tab you pick the supplier and add your margin.</p>
+      <div><p class="lab">Suppliers and print prices (EGP)</p><div class="scrollx"><table class="tbl" id="pS"></table></div><button class="btn alt" id="pSAdd" style="margin-top:8px">Add supplier</button></div>
+      <div class="frm"><div><p class="lab"><label for="px_mround">Film length charged</label></p><select id="px_mround" data-x="mround"><option value="0">Exact length used</option><option value="0.1">Rounded up to 10 cm</option><option value="0.5">Rounded up to half a metre</option><option value="1">Rounded up to a full metre</option></select></div><div><p class="lab"><label for="px_mmin">Minimum film charge (metres)</label></p><input type="number" id="px_mmin" data-x="mmin" min="0" step="0.1" placeholder="0"></div></div>
+      <div><p class="lab">Blank prices per piece (optional, skip if the client gives you the items)</p><div class="scrollx"><table class="tbl" id="pB"></table></div><button class="btn alt" id="pBAdd" style="margin-top:8px">Add blank price</button></div>
+      <div hidden><table id="pP"></table><button id="pPAdd"></button></div>
       <div><p class="lab">Your own costs</p><div class="frm">
         <div><p class="lab"><label for="px_press">Pressing labour per piece</label></p><input type="number" id="px_press" data-x="press" min="0"></div>
         <div><p class="lab"><label for="px_pack">Packaging per piece</label></p><input type="number" id="px_pack" data-x="pack" min="0"></div>
@@ -1021,7 +1022,13 @@ syncPanels();
 /* ===== business: price book, quote, orders, library, names, backup ===== */
 let PB={suppliers:[],blanks:[],sheets:[],ex:{press:0,pack:0,setup:0,delivery:0}};try{Object.assign(PB,JSON.parse(localStorage.getItem('kps-pb')||'{}'))}catch(e){}
 const savePB=()=>{try{localStorage.setItem('kps-pb',JSON.stringify(PB))}catch(e){}};
-ST.q=Object.assign({margin:40,disc:0,vat:14,setup:'',deliv:'',round:5,client:'',phone:'',due:'',valid:7,notes:'',bsel:{},ssel:{}},ST.q||{});
+const RK=[['a4','Sublimation A4','per sheet'],['a3','Sublimation A3','per sheet'],['dtf','DTF','per metre'],['uv30','UV DTF 30 cm wide','per metre'],['uv60','UV DTF 60 cm wide','per metre']];
+(function migrate(){if(!PB.sheets||!PB.sheets.length)return;for(const o of PB.sheets){const sp=PB.suppliers.find(x=>x.id===o.sup);if(!sp||!(+o.price>0))continue;const z=String(o.size||'').toLowerCase().replace(/\s|cm/g,'').replace('×','x'),[w,h]=z.split('x').map(Number),perM=h?+o.price*100/h:+o.price;
+ const k=o.m==='sub'?(z==='a3'?'a3':'a4'):o.m==='dtf'?'dtf':(w>30?'uv60':'uv30');if(sp[k]==null||sp[k]==='')sp[k]=o.m==='sub'?+o.price:Math.round(perM*100)/100}PB.sheets=[];savePB()})();
+const rateKey=m=>m==='sub'?(CFG.paper==='A3'?'a3':'a4'):m==='dtf'?'dtf':(+CFG.uv.W>30?'uv60':'uv30');
+function printCost(sp,m,bins,Pf){const r=+sp[rateKey(m)];if(!(r>0))return null;if(m==='sub')return{cost:r*bins.length,qty:bins.length,unit:'sheet',rate:r,txt:`${bins.length} × ${CFG.paper} sheet${bins.length>1?'s':''} × ${money(r)}`};
+ let mt=bins.reduce((a,b)=>a+(b.len||Pf.H),0)/100;const ro=+PB.ex.mround||0;if(ro)mt=Math.ceil(mt/ro-1e-9)*ro;mt=Math.max(mt,+PB.ex.mmin||0);mt=Math.round(mt*100)/100;return{cost:r*mt,qty:mt,unit:'m',rate:r,txt:`${mt} m × ${money(r)}`}}
+ST.q=Object.assign({margin:40,disc:0,vat:14,setup:'',deliv:'',round:5,client:'',phone:'',due:'',valid:7,notes:'',bsel:{},ssel:{},psup:''},ST.q||{});
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const supN=id=>(PB.suppliers.find(s=>s.id===id)||{}).name||'Supplier';
 const money=v=>`${(Math.round(v*100)/100).toLocaleString('en-US',{maximumFractionDigits:2})} EGP`;
@@ -1029,19 +1036,22 @@ const itemOf=e=>e.item||(ITEMS.find(i=>i.n===e.name)||{}).id;
 const sheetKey=m=>m==='sub'?CFG.paper:`${+CFG[m].W}x${+CFG[m].H}`;
 const normSz=v=>String(v||'').toLowerCase().replace(/\s|cm/g,'').replace('×','x');
 const roundUp=(v,r)=>r>1?Math.ceil(v/r-1e-9)*r:Math.round(v*100)/100;
-function quote(){const Q=ST.q,ms={},lines=[];
- for(const m of['sub','dtf','uv']){const es=J.filter(e=>e.m===m);if(!es.length)continue;const bins=pack(pieces(m),prof(m)),size=sheetKey(m),opts=PB.sheets.filter(s=>s.m===m&&normSz(s.size)===normSz(size)&&+s.price>0);
-  const pick=opts.find(o=>o.id===Q.ssel[m])||opts.slice().sort((a,b)=>a.price-b.price)[0];ms[m]={n:bins.length,size,opts,pick,cost:pick?pick.price*bins.length:0,area:es.reduce((a,e)=>a+e.w*e.h*e.qty,0)}}
+function quote(){const Q=ST.q,ms={},lines=[],used=[];
+ for(const m of['sub','dtf','uv']){const es=J.filter(e=>e.m===m);if(!es.length)continue;const Pf=prof(m),bins=pack(pieces(m),Pf);used.push(m);ms[m]={n:bins.length,bins,Pf,size:m==='sub'?CFG.paper:`${f1(Pf.W)} × ${f1(Pf.H)} cm`,area:es.reduce((a,e)=>a+e.w*e.h*e.qty,0),cost:0,pc:null}}
+ const sups=PB.suppliers.map(sp=>{const per={};let tot=0,ok=true;for(const m of used){const c=printCost(sp,m,ms[m].bins,ms[m].Pf);per[m]=c;if(c)tot+=c.cost;else ok=false}return{sp,per,tot,ok}});
+ const full=sups.filter(x=>x.ok).sort((a,b)=>a.tot-b.tot),chosen=sups.find(x=>x.sp.id===Q.psup)||full[0]||null;
+ for(const m of used){const c=chosen&&chosen.per[m];ms[m].pc=c;ms[m].cost=c?c.cost:0;ms[m].pick=c?{sup:chosen.sp.id,price:c.rate}:null}
  for(const e of J){const it=itemOf(e),opts=PB.blanks.filter(b=>b.item===it&&(!b.fit||b.fit==='any'||b.fit===e.fit)&&+b.price>0),pick=opts.find(o=>o.id===Q.bsel[e.id])||opts.slice().sort((a,b)=>a.price-b.price)[0];
   const M=ms[e.m],share=M&&M.area?M.cost*(e.w*e.h*e.qty)/M.area:0,blank=pick?+pick.price:0,ex=(+PB.ex.press||0)+(+PB.ex.pack||0),uc=blank+share/e.qty+ex,up=roundUp(uc*(1+(+Q.margin||0)/100),+Q.round||1);
   lines.push({e,opts,pick,blank,share:share/e.qty,ex,uc,up,tot:up*e.qty})}
  const sub=lines.reduce((a,l)=>a+l.tot,0),setup=Q.setup===''||Q.setup==null?+PB.ex.setup||0:+Q.setup,del=Q.deliv===''||Q.deliv==null?+PB.ex.delivery||0:+Q.deliv,disc=sub*(+Q.disc||0)/100,net=sub-disc+setup+del,vat=net*(+Q.vat||0)/100,cost=lines.reduce((a,l)=>a+l.uc*l.e.qty,0);
- return{lines,ms,sub,disc,setup,del,net,vat,total:net+vat,cost,profit:net-del-cost,noBlank:lines.filter(l=>!l.pick).length,noSheet:Object.keys(ms).filter(m=>!ms[m].pick)}}
+ return{lines,ms,sups,chosen,sub,disc,setup,del,net,vat,total:net+vat,cost,profit:net-del-cost,noBlank:PB.blanks.length?lines.filter(l=>!l.pick).length:0,noSheet:Object.keys(ms).filter(m=>!ms[m].pick)}}
 function syncQuoteInputs(){for(const el of document.querySelectorAll('[data-q]'))if(document.activeElement!==el)el.value=ST.q[el.dataset.q]??''}
 function renderQuote(){const q=quote(),Q=ST.q;
- const w=[];if(!J.length)w.push('Add designs to the job to build a quote.');if(q.noBlank)w.push(`${q.noBlank} line${q.noBlank>1?'s have':' has'} no blank price yet. Add it in Suppliers and prices.`);for(const m of q.noSheet)w.push(`No ${MT[m].n} price for ${q.ms[m].size} sheets yet. Add it in Suppliers and prices.`);
+ const w=[];if(!J.length)w.push('Add designs to the job to build a quote.');if(q.noBlank)w.push(`${q.noBlank} line${q.noBlank>1?'s have':' has'} no blank price yet. Add it in Suppliers and prices.`);if(J.length&&!PB.suppliers.length)w.push('Add your suppliers and their prices in Suppliers and prices first.');else for(const m of q.noSheet)w.push(`${q.chosen?esc(q.chosen.sp.name)+' has':'No supplier has'} no ${RK.find(r=>r[0]===rateKey(m))[1]} price yet. Add it in Suppliers and prices.`);
  $('qWarn').innerHTML=w.map(t=>`<div class="warnbox">${esc(t)}</div>`).join('');
- $('qSheets').innerHTML=Object.entries(q.ms).map(([m,M])=>`<div><p class="lab">${MT[m].n}: ${M.n} sheet${M.n>1?'s':''} of ${esc(M.size)}</p><select data-ss="${m}">${M.opts.length?M.opts.map(o=>`<option value="${o.id}" ${M.pick&&o.id===M.pick.id?'selected':''}>${esc(supN(o.sup))}, ${money(o.price)} per sheet</option>`).join(''):'<option>No price yet</option>'}</select></div>`).join('');
+ const ub=Object.keys(q.ms);$('qSheets').innerHTML=ub.length?`<div><p class="lab"><label for="qPs">Print supplier</label></p><select id="qPs" data-ps="1"><option value="">Cheapest automatically${q.sups.some(x=>x.ok)?'':' (none has all prices)'}</option>${q.sups.map(x=>`<option value="${x.sp.id}" ${Q.psup===x.sp.id?'selected':''}>${esc(x.sp.name)}, ${x.ok?money(x.tot):'missing a price'}</option>`).join('')}</select></div>
+ <div style="grid-column:span 3"><p class="lab">Print cost for this job${q.chosen?' from '+esc(q.chosen.sp.name):''}</p>${ub.map(m=>{const M=q.ms[m];return`<div class="hint" style="margin:2px 0">${MT[m].n}: ${M.pc?`${M.pc.txt} = <b style="color:var(--fg)">${money(M.pc.cost)}</b>`:'no price'}</div>`}).join('')}</div>`:'';
  $('qTbl').innerHTML=J.length?`<tr><th></th><th>Item</th><th class="n">Qty</th><th>Blank supplier</th><th class="n">Blank</th><th class="n">Print</th><th class="n">Extras</th><th class="n">Unit cost</th><th class="n">Unit price</th><th class="n">Line total</th></tr>`+q.lines.map(l=>{const e=l.e;if(!URLS.has(e.id))URLS.set(e.id,URL.createObjectURL(e.blob));
   return`<tr><td><img src="${URLS.get(e.id)}" alt=""></td><td><b style="font-weight:500">${esc(e.name)}</b><br><small style="color:var(--mut)">${MT[e.m].n}, ${esc(e.det)}, ${f1(e.w)} × ${f1(e.h)} cm${e.label?', '+esc(e.label):''}</small></td><td class="n">${e.qty}</td>
   <td>${l.opts.length?`<select data-bs="${esc(e.id)}">${l.opts.map(o=>`<option value="${o.id}" ${l.pick&&o.id===l.pick.id?'selected':''}>${esc(supN(o.sup))}, ${money(o.price)}</option>`).join('')}</select>`:'<small style="color:#ffdc8a">No price</small>'}</td>
@@ -1049,7 +1059,7 @@ function renderQuote(){const q=quote(),Q=ST.q;
  const pct=q.net-q.del>0?Math.round(q.profit/(q.net-q.del)*100):0;
  $('qSum').innerHTML=`<div><span>Your cost</span><b>${money(q.cost)}</b></div><div><span>Price before VAT</span><b>${money(q.net)}</b></div><div><span>VAT ${+Q.vat||0}%</span><b>${money(q.vat)}</b></div><div class="hi"><span>Client pays</span><b>${money(q.total)}</b></div><div><span>Profit</span><b>${money(q.profit)}</b><small style="color:var(--mut)">${pct}% of sales</small></div>`}
 for(const el of document.querySelectorAll('[data-q]'))el.addEventListener('input',()=>{const k=el.dataset.q;ST.q[k]=el.type==='number'||el.tagName==='SELECT'?(el.value===''?'':+el.value):el.value;try{localStorage.setItem('kps-st',JSON.stringify(ST))}catch(e){}renderQuote()});
-$('qSheets').addEventListener('change',e=>{const m=e.target.dataset.ss;if(m){ST.q.ssel[m]=e.target.value;renderQuote()}});
+$('qSheets').addEventListener('change',e=>{if(e.target.dataset.ps){ST.q.psup=e.target.value;try{localStorage.setItem('kps-st',JSON.stringify(ST))}catch(_){}renderQuote()}});
 $('qTbl').addEventListener('change',e=>{const id=e.target.dataset.bs;if(id){ST.q.bsel[id]=e.target.value;renderQuote()}});
 $('btabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('btabs').children)x.setAttribute('aria-pressed',x===b);for(const id of['bq','bo','bl','bp'])$(id).hidden=id!==b.dataset.v;
  if(b.dataset.v==='bo')renderOrders();if(b.dataset.v==='bl')renderLib();if(b.dataset.v==='bp')renderPB();if(b.dataset.v==='bq')renderQuote()};
@@ -1077,7 +1087,7 @@ function quotePages(){const q=quote(),Q=ST.q,k=150/2.54,pages=[],now=new Date(),
 $('qPdf').onclick=async()=>{if(!J.length){$('qMsg').textContent='Add designs to the job first.';return}const{pages,no}=quotePages(),b=await rasterPdf(pages);await save(`KOVA-${no}${ST.q.client?'-'+ST.q.client.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-'):''}.pdf`,b);$('qMsg').textContent=$('dlMsg').textContent};
 $('qCsv').onclick=async()=>{if(!J.length)return;const q=quote(),c=v=>`"${String(v).replace(/"/g,'""')}"`,rows=[['Item','Details','Method','Qty','Print width cm','Print height cm','Blank supplier','Blank unit','Print per unit','Extras per unit','Unit cost','Unit price','Line total','Line profit']];
  for(const l of q.lines){const e=l.e;rows.push([e.name,e.det+(e.label?', '+e.label:''),MT[e.m].n,e.qty,f1(e.w),f1(e.h),l.pick?supN(l.pick.sup):'',l.blank.toFixed(2),l.share.toFixed(2),l.ex.toFixed(2),l.uc.toFixed(2),l.up.toFixed(2),l.tot.toFixed(2),((l.up-l.uc)*e.qty).toFixed(2)])}
- for(const[m,M]of Object.entries(q.ms))rows.push([`${MT[m].n} sheets`,M.size,MT[m].n,M.n,'','',M.pick?supN(M.pick.sup):'','','','','',M.pick?M.pick.price:'',M.cost.toFixed(2),'']);
+ for(const[m,M]of Object.entries(q.ms))rows.push([`${MT[m].n} printing`,M.pc?M.pc.txt:M.size,MT[m].n,M.pc?M.pc.qty+' '+M.pc.unit:'','','',M.pick?supN(M.pick.sup):'','','','','',M.pc?M.pc.rate:'',M.cost.toFixed(2),'']);
  rows.push([],['Subtotal','','','','','','','','','','','',q.sub.toFixed(2)],['Discount','','','','','','','','','','','',(-q.disc).toFixed(2)],['Setup','','','','','','','','','','','',q.setup.toFixed(2)],['Delivery','','','','','','','','','','','',q.del.toFixed(2)],['VAT','','','','','','','','','','','',q.vat.toFixed(2)],['Total','','','','','','','','','','','',q.total.toFixed(2)],['Your cost','','','','','','','','','','','',q.cost.toFixed(2)],['Profit','','','','','','','','','','','',q.profit.toFixed(2)]);
  await save(`KOVA-costs-${stamp()}.csv`,new Blob(['﻿'+rows.map(r=>r.map(c).join(',')).join('\n')],{type:'text/csv'}));$('qMsg').textContent=$('dlMsg').textContent};
 /* storage helpers */
@@ -1125,11 +1135,11 @@ let ldel=0;$('lbG').addEventListener('click',async e=>{const b=e.target.closest(
  clearTimeout(hT);checkpoint();LY=await deserialLayers(r.ls);SELS=new Set();SEL=LY[LY.length-1]||null;CROP=null;if(ITEMS.some(i=>i.id===r.item&&i.m[r.m])){ST.m=r.m;ST.item=r.item;ST.fit=r.fit||ST.fit;ST.size=r.size||ST.size;ST.pl=r.pl||ST.pl;lastKey=''}update();$('lbMsg').textContent=`Opened "${r.name}".`;window.scrollTo({top:0,behavior:'smooth'})});
 /* price book editor */
 function renderPB(){const so=PB.suppliers.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join(''),sel=(v,opts)=>opts.replace(`value="${v}"`,`value="${v}" selected`);
- $('pS').innerHTML='<tr><th>Name</th><th>Phone</th><th>Notes</th><th></th></tr>'+PB.suppliers.map((s,i)=>`<tr data-i="${i}"><td><input type="text" data-f="name" value="${esc(s.name)}"></td><td><input type="text" data-f="phone" value="${esc(s.phone||'')}"></td><td><input type="text" data-f="note" value="${esc(s.note||'')}"></td><td><button class="ic" data-del style="padding:0 10px;color:var(--m)">Remove</button></td></tr>`).join('');
+ $('pS').innerHTML='<tr><th>Supplier</th><th>Phone</th>'+RK.map(r=>`<th class="n">${r[1]}<br><small style="color:var(--mut);font-weight:400">${r[2]}</small></th>`).join('')+'<th></th></tr>'+PB.suppliers.map((s,i)=>`<tr data-i="${i}"><td><input type="text" data-f="name" value="${esc(s.name)}"></td><td><input type="text" data-f="phone" value="${esc(s.phone||'')}" style="width:120px"></td>${RK.map(r=>`<td><input type="number" data-f="${r[0]}" min="0" step="0.5" value="${s[r[0]]??''}" placeholder="none" style="width:90px"></td>`).join('')}<td><button class="ic" data-del style="padding:0 10px;color:var(--m)">Remove</button></td></tr>`).join('');
  const io=ITEMS.map(i=>`<option value="${i.id}">${esc(i.n)}</option>`).join('');
  $('pB').innerHTML='<tr><th>Supplier</th><th>Item</th><th>Fit</th><th class="n">Price per piece (EGP)</th><th></th></tr>'+PB.blanks.map((b,i)=>`<tr data-i="${i}"><td><select data-f="sup">${sel(b.sup,so)}</select></td><td><select data-f="item">${sel(b.item,io)}</select></td><td><select data-f="fit">${sel(b.fit||'any','<option value="any">Any</option><option value="adult">Adult</option><option value="kids">Kids</option>')}</select></td><td><input type="number" data-f="price" min="0" step="0.5" value="${b.price??''}"></td><td><button class="ic" data-del style="padding:0 10px;color:var(--m)">Remove</button></td></tr>`).join('');
  $('pP').innerHTML='<tr><th>Supplier</th><th>Method</th><th>Sheet size</th><th class="n">Price per sheet (EGP)</th><th></th></tr>'+PB.sheets.map((b,i)=>`<tr data-i="${i}"><td><select data-f="sup">${sel(b.sup,so)}</select></td><td><select data-f="m">${sel(b.m,'<option value="sub">Sublimation</option><option value="dtf">DTF</option><option value="uv">UV DTF</option>')}</select></td><td><input type="text" data-f="size" list="szL" value="${esc(b.size||'')}"></td><td><input type="number" data-f="price" min="0" step="0.5" value="${b.price??''}"></td><td><button class="ic" data-del style="padding:0 10px;color:var(--m)">Remove</button></td></tr>`).join('')+'<datalist id="szL"><option value="A4"><option value="A3"><option value="30x100"><option value="60x100"><option value="60x60"></datalist>';
- for(const el of document.querySelectorAll('[data-x]'))if(document.activeElement!==el)el.value=PB.ex[el.dataset.x]||''}
+ for(const el of document.querySelectorAll('[data-x]'))if(document.activeElement!==el)el.value=PB.ex[el.dataset.x]||(el.tagName==='SELECT'?'0':'')}
 const pbEdit=(tbl,arr)=>{$(tbl).addEventListener('input',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;const o=PB[arr][+tr.dataset.i];o[f]=e.target.type==='number'?(e.target.value===''?'':+e.target.value):e.target.value;savePB();renderQuote()});
  $(tbl).addEventListener('change',e=>{if(e.target.tagName==='SELECT'){const tr=e.target.closest('tr');PB[arr][+tr.dataset.i][e.target.dataset.f]=e.target.value;savePB();renderQuote()}});
  $(tbl).addEventListener('click',e=>{if(e.target.closest('[data-del]')){const tr=e.target.closest('tr');PB[arr].splice(+tr.dataset.i,1);savePB();renderPB();renderQuote()}})};
@@ -1137,7 +1147,7 @@ pbEdit('pS','suppliers');pbEdit('pB','blanks');pbEdit('pP','sheets');
 $('pSAdd').onclick=()=>{PB.suppliers.push({id:uid('s'),name:`Supplier ${PB.suppliers.length+1}`,phone:'',note:''});savePB();renderPB()};
 $('pBAdd').onclick=()=>{if(!PB.suppliers.length)$('pSAdd').click();PB.blanks.push({id:uid('b'),sup:PB.suppliers[0].id,item:ST.item,fit:'any',price:''});savePB();renderPB()};
 $('pPAdd').onclick=()=>{if(!PB.suppliers.length)$('pSAdd').click();PB.sheets.push({id:uid('p'),sup:PB.suppliers[0].id,m:ST.jt,size:sheetKey(ST.jt),price:''});savePB();renderPB()};
-for(const el of document.querySelectorAll('[data-x]'))el.addEventListener('input',()=>{PB.ex[el.dataset.x]=el.value===''?0:+el.value;savePB();renderQuote()});
+for(const el of document.querySelectorAll('[data-x]'))el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{PB.ex[el.dataset.x]=el.value===''?0:+el.value;savePB();renderQuote()});
 /* names list */
 $('bNames').onclick=()=>{const ts=LY.filter(L=>L.t==='txt');if(!ts.length){$('addMsg').textContent='Add a text layer first (press Text), style it, then open Names list.';return}
  $('nlA').innerHTML=ts.map(L=>`<option value="${L.id}">${esc(L.txt)}</option>`).join('');$('nlB').innerHTML='<option value="">No number</option>'+ts.map(L=>`<option value="${L.id}">${esc(L.txt)}</option>`).join('');if(ts[1])$('nlB').value=ts[1].id;$('nlMsg').textContent='';$('nl').hidden=false;$('nlT').focus()};
