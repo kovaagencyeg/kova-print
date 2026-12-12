@@ -154,8 +154,9 @@ select option,select optgroup{background:#111;color:#ededed}
 </style>
 <section class="stage" aria-label="Design">
   <div class="obar">
-    <div class="seg" id="vw" role="group" aria-label="View"><button data-v="ed">Print area</button><button data-v="split">Side by side</button><button data-v="mk">On the item</button></div>
+    <div class="seg" id="vw" role="group" aria-label="View"><button data-v="ed" title="Print area only">Design</button><button data-v="split" title="Design and item side by side">Split</button><button data-v="mk" title="Item preview only">Item</button></div>
     <b id="dimTxt"></b>
+    <div class="seg" id="ppr" role="group" aria-label="Sublimation paper" title="Sublimation paper you are printing on"><button data-p="A4">A4</button><button data-p="A3">A3</button></div>
     <span style="flex:1"></span>
     <div class="row" id="edz" style="align-items:center;gap:4px;flex-wrap:nowrap"><button class="ic" data-z="-" aria-label="Zoom out" style="width:34px">−</button><button class="ic" data-z="fit" style="padding:0 10px">Fit</button><button class="ic" data-z="+" aria-label="Zoom in" style="width:34px">+</button><span id="edzT" style="font-size:12px;color:var(--mut);min-width:40px;text-align:right"></span></div>
     <button class="btn" id="tAdd">+ Add to job</button>
@@ -166,10 +167,9 @@ select option,select optgroup{background:#111;color:#ededed}
       <div id="edBox"><canvas id="ed" tabindex="0" aria-label="Print area editor"></canvas></div>
     </div>
     <div class="mk">
-      <p class="mlab"><span class="mhint" title="Drag to turn it 360° and tilt it, drag the logo to move it, Ctrl-drag to twist, right-drag to pan, scroll to zoom">On the item ⓘ</span><b id="mkTxt"></b></p>
+      <p class="mlab"><span class="mhint" title="Drag left or right to turn it, drag the logo to move it, scroll to zoom, right-drag to move the view, double-click to reset">On the item ⓘ</span><b id="mkTxt"></b></p>
       <div id="mkBox"><canvas id="mock" aria-label="Item preview"></canvas></div>
-      <div class="mv" id="mz"><button data-z="front">Front</button><button data-z="back">Back</button><button data-z="spin" id="bSpin">▶ 360°</button><button data-z="-" aria-label="Zoom out">−</button><button data-z="fit">Reset</button><button data-z="+" aria-label="Zoom in">+</button></div>
-      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn alt" id="bMock" style="background:#23272e;color:#f2f3f5;border-color:#33373f">Mockup PNG for client</button></div>
+      <div class="mv" id="mz"><button data-z="front">Front</button><button data-z="back">Back</button><button data-z="spin" id="bSpin">▶ 360°</button><button data-z="-" aria-label="Zoom out">−</button><button data-z="fit">Reset</button><button data-z="+" aria-label="Zoom in">+</button><button id="bMock" title="Download a mockup picture for the client">Mockup PNG</button></div>
     </div>
   </div>
   <div class="warns" id="warns"></div>
@@ -384,6 +384,7 @@ textarea{width:100%;min-height:160px;padding:10px 12px;border-radius:2px;border:
 </div>
 </div>
 
+<div class="toast" id="toast" hidden role="status" aria-live="polite"><span id="toastT"></span><button id="toastA" hidden></button><button id="toastX" aria-label="Dismiss">✕</button></div>
 <aside class="logd" id="logD" hidden aria-label="History">
   <div class="logh"><h2>History</h2><button class="ic" id="logX" aria-label="Close" style="width:36px">✕</button></div>
   <div class="seg" id="logT" style="margin:0 16px"><button data-t="d" aria-pressed="true" style="flex:1">This design</button><button data-t="a" style="flex:1">Activity log</button></div>
@@ -451,7 +452,7 @@ textarea{width:100%;min-height:160px;padding:10px 12px;border-radius:2px;border:
   <div class="kbd"><b>Ctrl+Z</b><span>Undo</span><b>Ctrl+Shift+Z</b><span>Redo (also Ctrl+Y)</span><b>Ctrl+C / Ctrl+V</b><span>Copy and paste selected logos</span><b>Ctrl+D</b><span>Duplicate</span><b>Ctrl+A</b><span>Select all</span><b>Shift+click</b><span>Add to selection</span><b>Arrows</b><span>Nudge 1 mm (Shift: 1 cm)</span><b>Delete</b><span>Delete selected</span><b>Ctrl+wheel</b><span>Zoom the print area or sheet</span><b>Esc</b><span>Close panels and windows</span><b>?</b><span>Show this list</span></div>
   <div class="row" style="justify-content:flex-end"><button class="btn" id="kOk">Close</button></div>
 </div></div>
-<div class="modal" id="alarm" hidden role="alertdialog" aria-modal="true" aria-labelledby="alH"><div class="pan"><h2 id="alH">Low resolution</h2><p id="alT" style="margin:0;color:#dcdcdc"></p><div class="row" style="justify-content:flex-end"><button class="btn alt" id="alNo"></button><button class="btn" id="alYes"></button></div></div></div>
+<div class="modal" id="alarm" hidden role="alertdialog" aria-modal="true" aria-labelledby="alH"><div class="pan"><h2 id="alH">Low resolution</h2><p id="alMsg" style="margin:0;color:#dcdcdc;font-size:15px;line-height:1.5"></p><div class="row" style="justify-content:flex-end"><button class="btn alt" id="alNo"></button><button class="btn" id="alYes"></button></div></div></div>
 
 <script>
 {
@@ -512,6 +513,7 @@ function geo(it,aw,ah){const d=it.d,h=it.h;switch(it.sh){
  case 'tote':return{bw:38,bh:54,fx:0,fy:12,fw:38,fh:42};
  case 'lanyard':return{bw:26,bh:60,fx:0,fy:0,fw:aw,fh:ah};
  default:return it.custom?{bw:aw+2,bh:ah+2,fx:1,fy:1,fw:aw,fh:ah}:{bw:it.bw,bh:it.bh,fx:0,fy:0,fw:it.bw,fh:it.bh}}}
+const subCap=(w,h)=>{if(ST.m!=='sub')return[w,h,0];const a3=CFG.paper==='A3',uw=a3?28.7:20,uh=a3?41:28.7;if((w<=uw&&h<=uh)||(w<=uh&&h<=uw))return[w,h,0];const o1=[Math.min(w,uw),Math.min(h,uh)],o2=[Math.min(w,uh),Math.min(h,uw)],b=o1[0]*o1[1]>=o2[0]*o2[1]?o1:o2;return[b[0],b[1],1]};
 function area(){
  const it=item(),sp=spec()||{};
  if(it.g==='app'){const list=SZ[ST.fit],z=list.find(a=>a[0]===ST.size)||list[2],[,chest0,fw,fh,len0]=z,kid=ST.fit==='kids',hd=it.id==='hoodie',go=(ST.gd||{})[`${it.id}|${ST.fit}|${ST.size}`]||{},chest=go.chest||chest0,len=go.len||len0+(hd?2:0),u=chest/100,v=len/(hd?150:140),mid=90*u,neck=17*v,bneck=9*v,hb=hd?44*v:bneck;
@@ -524,10 +526,11 @@ function area(){
   else if(pl==='freeB'){w=Math.round(chest-6);top=hb+2;h=Math.round(len-5-top);view='back';col=bneck}
   else{w=kid?6:8;h=3;top=bneck+2;view='back';col=bneck}
   const ad=ST.ad||{},ao=ad[`${it.id}|${ST.fit}|${ST.size}|${pl}`]||ad[`${it.id}|${ST.fit}|*|${pl}`];if(ao){w=ao.w||w;h=ao.h||h;if(ao.top!=null&&pl!=='sleeve')top=col+ao.top}
-  return{w,h,mx:cx-w/2,my:top,view,trim:1,wrap:0,hd:0,u,v,pl,app:1,chest,len,mid,col,custom:!!(go.chest||go.len||ao)}}
+  const cp=subCap(w,h);w=cp[0];h=cp[1];
+  return{capped:cp[2],w,h,mx:cx-w/2,my:top,view,trim:1,wrap:0,hd:0,u,v,pl,app:1,chest,len,mid,col,custom:!!(go.chest||go.len||ao)}}
  const ov=ST.ov[it.id+'-'+ST.m];let w=ov?ov[0]:sp.w,h=ov?ov[1]:sp.h;
- const G=geo(it,w,h),canWhole=!sp.wrap&&!it.custom&&(G.fw>w+.4||G.fh>h+.4),whole=ST.whole&&canWhole;if(whole){w=G.fw;h=G.fh}
- return{w,h,wrap:!!sp.wrap,hd:sp.wrap?(it.hd!=null?it.hd:sp.hd||0):0,custom:!!((ST.idim||{})[it.id]||ST.ov[it.id+'-'+ST.m]),full:!!sp.full||whole,whole,canWhole,trim:!(ST.m==='sub'&&(sp.wrap||sp.full)),mx:G.fx+(G.fw-w)/2,my:G.fy+(G.fh-h)/2,view:'front',G}}
+  const cp=subCap(w,h);w=cp[0];h=cp[1];const G=geo(it,w,h),canWhole=!sp.wrap&&!it.custom&&(G.fw>w+.4||G.fh>h+.4),whole=ST.whole&&canWhole;if(whole){const c2=subCap(G.fw,G.fh);w=c2[0];h=c2[1];if(c2[2])cp[2]=1}
+ return{capped:cp[2],w,h,wrap:!!sp.wrap,hd:sp.wrap?(it.hd!=null?it.hd:sp.hd||0):0,custom:!!((ST.idim||{})[it.id]||ST.ov[it.id+'-'+ST.m]),full:!!sp.full||whole,whole,canWhole,trim:!(ST.m==='sub'&&(sp.wrap||sp.full)),mx:G.fx+(G.fw-w)/2,my:G.fy+(G.fh-h)/2,view:'front',G}}
 function detail(A){return A.app?`${ST.fit==='kids'?'Kids':'Adult'} ${ST.size}, ${PLN[A.pl]}`:A.wrap?'Full wrap':A.whole?'Whole surface':A.full?'Full print':'Logo'}
 const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
 const shade=(h,a)=>{const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v+(a<0?v*a:(255-v)*a))));return`rgb(${f(n>>16&255)},${f(n>>8&255)},${f(n&255)})`};
@@ -659,9 +662,20 @@ ed.addEventListener('keydown',e=>{if(!SELS.size)return;const s=e.shiftKey?1:.1,k
  if(k){for(const L of selList()){L.x+=k[0];L.y+=k[1]}e.preventDefault();update()}else if(e.key==='Delete'||e.key==='Backspace'){delSel();e.preventDefault()}});
 
 /* item preview */
+let LASTB=null,OFFC=null;
+function paintMockP(x,W,H,live){const it=item(),cyl=['mug','tumbler','bottle','can'].includes(it.sh),a=MZ.ang*Math.PI/180,s=Math.sin(a);
+ if(cyl||Math.abs(s)<.012){paintMock(x,W,H,live);return}
+ const T=x.getTransform(),dpr=Math.hypot(T.a,T.b)||1;if(!OFFC)OFFC=document.createElement('canvas');const off=OFFC;off.width=Math.round(W*dpr);off.height=Math.round(H*dpr);const o=off.getContext('2d');o.setTransform(dpr,0,0,dpr,0,0);
+ const front=Math.cos(a)>=0,sv=[MZ.ang,MZ.pit,ST.meas];MZ.ang=front?0:180;MZ.pit=0;ST.meas=false;paintMock(o,W,H,live);[MZ.ang,MZ.pit,ST.meas]=sv;
+ const b=LASTB;if(!b)return;const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,hw=(b.x1-b.x0)/2,c=Math.abs(Math.cos(a)),sn=front?s:-s,F=hw*3.4;
+ o.save();o.setTransform(dpr,0,0,dpr,0,0);o.globalCompositeOperation='source-atop';const g=o.createLinearGradient(b.x0,0,b.x1,0),dk=Math.min(.42,Math.abs(sn)*.5);
+ g.addColorStop(0,`rgba(0,0,0,${sn<0?dk*.25:dk})`);g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${sn<0?dk:dk*.25})`);o.fillStyle=g;o.fillRect(b.x0,0,b.x1-b.x0,H);o.restore();
+ x.save();const sg=x.createRadialGradient(cx,b.y1+4,1,cx,b.y1+4,hw*c+8);sg.addColorStop(0,'rgba(0,0,0,.45)');sg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sg;x.beginPath();x.ellipse(cx,b.y1+4,hw*c+8,Math.max(4,hw*.07),0,0,7);x.fill();x.restore();
+ const N=Math.max(60,Math.min(260,Math.round(hw)));for(let i=0;i<N;i++){const u0=b.x0+i*(2*hw)/N,u1=u0+(2*hw)/N,d0=u0-cx,d1=u1-cx,p0=1/(1+d0*sn/F),p1=1/(1+d1*sn/F),X0=cx+d0*c*p0,X1=cx+d1*c*p1,pm=(p0+p1)/2;
+  x.drawImage(off,u0*dpr,0,(u1-u0)*dpr,off.height,Math.min(X0,X1),cy-cy*pm,Math.abs(X1-X0)+.5,H*pm)}}
 function paintMock(x,W,H,live){const it=item(),A=area(),col=ST.col,dark=lum(col)<.45,st=dark?'rgba(255,255,255,.4)':'rgba(0,0,0,.32)';
  let bw,bh,oy=0,G=A.G;if(A.app){oy=it.id==='hoodie'?16*A.v:0;bw=180*A.u;bh=(it.id==='hoodie'?150:140)*A.v+oy}else{bw=G.bw;bh=G.bh}
- const ms=ST.meas,pl=ms?16:12,pr=ms?DFS*8:12,pt=ms?DFS*2.2:12,pb=ms?DFS*3.4:12,k0=Math.min((W-pl-pr)/bw,(H-pt-pb)/bh),z=live?MZ.z:1,k=k0*z,ox=W/2+(live?MZ.px:0)+(pl+(W-pl-pr-bw*k0)/2-W/2)*z,oy0=H/2+(live?MZ.py:0)+(pt+(H-pt-pb-bh*k0)/2-H/2)*z;if(live)MK={ox,oy:oy0,k,yo:oy};if(live&&MZ.rot){x.translate(W/2,H/2);x.rotate(MZ.rot*Math.PI/180);x.translate(-W/2,-H/2)}x.save();x.translate(ox,oy0);
+ const ms=ST.meas,pl=ms?Math.min(16,W*.04):12,pr=ms?Math.min(DFS*8,W*.32):12,pt=ms?DFS*2.2:12,pb=ms?DFS*3.4:12,k0=Math.min((W-pl-pr)/bw,(H-pt-pb)/bh),z=live?MZ.z:1,k=k0*z,ox=W/2+(live?MZ.px:0)+(pl+(W-pl-pr-bw*k0)/2-W/2)*z,oy0=H/2+(live?MZ.py:0)+(pt+(H-pt-pb-bh*k0)/2-H/2)*z;if(live)MK={ox,oy:oy0,k,yo:oy};LASTB={x0:ox,x1:ox+bw*k,y0:oy0,y1:oy0+bh*k,px:live?MZ.px:null,py:live?MZ.py:null};if(live&&MZ.rot){x.translate(W/2,H/2);x.rotate(MZ.rot*Math.PI/180);x.translate(-W/2,-H/2)}x.save();x.translate(ox,oy0);
  const YW=MZ.ang*Math.PI/180,CY=Math.cos(YW),PT2=MZ.pit*Math.PI/180,SY=Math.cos(PT2),CYL=['mug','tumbler','bottle','can'].includes(it.sh),FRONT=CY>=0,turned=Math.abs(Math.sin(YW))>.05||!FRONT||Math.abs(MZ.pit)>2;
  if(CYL){x.translate(0,bh*k/2);x.scale(1,SY);x.translate(0,-bh*k/2)}else{x.translate(bw*k/2,bh*k/2);x.scale(Math.max(.03,Math.abs(CY)),SY);x.translate(-bw*k/2,-bh*k/2)}
  const msOn=ST.meas&&!turned;x.lineJoin='round';x.lineCap='round';
@@ -729,8 +743,8 @@ function dim(x,x1,y1,x2,y2,t){x.save();x.strokeStyle='rgba(236,235,231,.65)';x.f
  if(vt){x.moveTo(x1-e,y1);x.lineTo(x1+e,y1);x.moveTo(x2-e,y2);x.lineTo(x2+e,y2)}else{x.moveTo(x1,y1-e);x.lineTo(x1,y1+e);x.moveTo(x2,y2-e);x.lineTo(x2,y2+e)}x.stroke();
  x.font=`500 ${DFS}px "Inter Tight",sans-serif`;const tw=x.measureText(t).width,pd=DFS*.35,bx=vt?x1+5:(x1+x2)/2-tw/2-pd,by=vt?(y1+y2)/2-DFS*.75:y1+4;x.fillStyle='rgba(10,10,10,.82)';x.fillRect(bx,by,tw+2*pd,DFS*1.5);x.fillStyle='#ecebe7';x.textBaseline='middle';x.fillText(t,bx+pd,by+DFS*.75);x.restore()}
 function tag(x,X,Y,t){x.save();const f=DFS*.92;x.font=`500 ${f}px "Inter Tight",sans-serif`;const w=x.measureText(t).width+f;x.fillStyle='rgba(10,10,10,.8)';x.fillRect(X,Y-f*1.5,w,f*1.5);x.fillStyle='#ecebe7';x.textBaseline='middle';x.fillText(t,X+f/2,Y-f*.75);x.restore()}
-function drawMock(){const cv=$('mock'),bx=$('mkBox'),dpr=devicePixelRatio||1,W=bx.clientWidth||cv.clientWidth||360,H=bx.clientHeight>160?bx.clientHeight:Math.round(Math.min(580,Math.max(320,W*1.25)));if(!(bx.clientHeight>160))cv.style.height=H+'px';if(!W)return;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
- const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);paintMock(x,W,H,1);const A=area(),it=item();
+function drawMock(){const cv=$('mock'),bx=$('mkBox'),dpr=devicePixelRatio||1,W=bx.clientWidth,H=bx.clientHeight;if(!W||!H)return;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+ const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);paintMockP(x,W,H,1);const A=area(),it=item();
  $('mkTxt').textContent=`${it.n}, ${detail(A)}`}
 
 /* panels */
@@ -762,7 +776,8 @@ function warns(){const A=area(),w=[];if(!LY.length)w.push(['','Upload a logo or 
   const b=bbox(L);if(b.x0<-.02||b.y0<-.02||b.x1>A.w+.02||b.y1>A.h+.02)w.push(['bad',`${n} goes outside the print area and will be cut off.`]);
   else if(A.hd&&(b.x0<A.hd/2||b.x1>A.w-A.hd/2))w.push(['bad',`${n} runs into the handle zone.`])}
  if(!A.trim){const Pf=prof(ST.m),uw=Pf.W-2*Pf.M,uh=Pf.H-2*Pf.M;if(!((A.w<=uw+1e-6&&A.h<=uh+1e-6)||(A.h<=uw+1e-6&&A.w<=uh+1e-6)))w.push(['bad',`This print (${f1(A.w)} × ${f1(A.h)} cm) is bigger than the ${ST.m==='sub'?CFG.paper:Pf.W+' × '+Pf.H+' cm'} sheet.`])}
- {const it=item();if(it.sh==='lanyard'){if(ST.m==='sub'&&CFG.paper!=='A3')w.push(['bad','Lanyard strips are 40 cm long. Switch the sublimation sheet to A3 in Job sheets.']);if(ST.m==='sub'&&lum(ST.col)<.85)w.push(['mid','Sublimation only shows on white or very light polyester lanyards. For coloured lanyards use DTF.']);if(!w.length)w.push(['ok',`Ready. Add 2 strips per lanyard (one per side), so 100 lanyards = 200 strips.`])}}
+ if(A.capped)w.push(['mid',`Print area kept to ${f1(A.w)} × ${f1(A.h)} cm so it fits your ${CFG.paper==='A3'?'A3':'A4'} sublimation paper. Change the paper at the top if you load bigger sheets.`]);
+ {const it=item();if(it.sh==='lanyard'){if(ST.m==='sub'&&lum(ST.col)<.85)w.push(['mid','Sublimation only shows on white or very light polyester lanyards. For coloured lanyards use DTF.']);if(!w.length)w.push(['ok',`Ready. Add 2 strips per lanyard (one per side), so 100 lanyards = 200 strips.`])}}
  if(!w.length)w.push(['ok',`Ready to add. ${f1(A.w)} × ${f1(A.h)} cm, ${MT[ST.m].n}${ST.m==='sub'?', mirrored on export':''}.`]);
  $('warns').innerHTML=w.map(([c,t])=>`<p class="${c}">${esc(t)}</p>`).join('')}
 let HIST=[],FUT=[],hT=0,sidN=0;const SID=new WeakMap(),cid=c=>{if(!c)return 0;if(!SID.has(c))SID.set(c,++sidN);return SID.get(c)};
@@ -787,7 +802,8 @@ function undoUI(){$('bUndo').disabled=HIST.length<2;$('bRedo').disabled=!FUT.len
 function restoreH(h){LY=h.ly.map(cloneL);SEL=LY.find(L=>L.id===h.sel)||null;SELS=new Set(LY.filter(L=>(h.sels||[]).includes(L.id)));J=h.j.map(([e,q])=>{e.qty=q;return e});CROP=null;drag=null;saveJ(true);drawJobs();update();undoUI()}
 function undo(){if(CROP){CROP=null;update()}if(HIST.length<2)return;FUT.push(HIST.pop());restoreH(HIST[HIST.length-1])}
 function redo(){if(!FUT.length)return;const h=FUT.pop();HIST.push(h);restoreH(h)}
-function update(){histSoon();cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const A=area(),key=[ST.item,ST.m,ST.fit,ST.size,A.pl,A.w,A.h].join('|');if(key!==lastKey){if(lastKey){refit();if(lastKey.split('|')[0]!==ST.item){spinOff();MZ={z:1,px:0,py:0,rot:0,ang:A.view==='back'?180:0,pit:0}}}else MZ.ang=A.view==='back'?180:0;lastKey=key}saveDesignSoon();
+function syncPaper(){const p=$('ppr');p.hidden=ST.m!=='sub';for(const b of p.children)b.setAttribute('aria-pressed',b.dataset.p===(CFG.paper==='A3'?'A3':'A4'))}
+function update(){histSoon();syncPaper();cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const A=area(),key=[ST.item,ST.m,ST.fit,ST.size,A.pl,A.w,A.h].join('|');if(key!==lastKey){if(lastKey){refit();if(lastKey.split('|')[0]!==ST.item){spinOff();MZ={z:1,px:0,py:0,rot:0,ang:A.view==='back'?180:0,pit:0}}}else MZ.ang=A.view==='back'?180:0;lastKey=key}saveDesignSoon();
  syncUI();drawEd();drawMock();warns();try{localStorage.setItem('kps-st',JSON.stringify(ST))}catch(e){}})}
 
 $('meth').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST.m=b.dataset.m;if(!item().m[ST.m])ST.item=ITEMS.find(i=>i.m[ST.m]).id;ST.jt=ST.m;update();drawJobs()};
@@ -804,21 +820,22 @@ const isCyl=()=>['mug','tumbler','bottle','can'].includes(item().sh);
 const facing=()=>{const A=area(),c=Math.cos(MZ.ang*Math.PI/180),sn=Math.abs(Math.sin(MZ.ang*Math.PI/180));return!A.wrap&&sn<.05&&Math.abs(MZ.pit)<2&&(A.app?(c>0?'front':'back')===A.view:c>0)};
 let SPIN=0;function spinTick(){if(!SPIN)return;MZ.ang=(MZ.ang+1.2)%360;drawMock();SPIN=requestAnimationFrame(spinTick)}function spinOff(){if(SPIN){cancelAnimationFrame(SPIN);SPIN=0;$('bSpin').textContent='▶ 360°';$('bSpin').setAttribute('aria-pressed','false')}}
 const hitL=p=>{for(let i=LY.length-1;i>=0;i--){const L=LY[i];if(L.hid||L.lock)continue;const l=loc(L,p);if(Math.abs(l.x)<=L.w/2&&Math.abs(l.y)<=lh(L)/2)return L}return null};
-mk.addEventListener('contextmenu',e=>e.preventDefault());
+mk.addEventListener('contextmenu',e=>e.preventDefault());mk.addEventListener('dblclick',()=>{spinOff();MZ={z:1,px:0,py:0,rot:0,ang:0,pit:0};drawMock()});
 mk.addEventListener('pointerdown',e=>{if(!MK)return;spinOff();const p=mpt(e),L=facing()?hitL(p):null,r=mk.getBoundingClientRect();mk.setPointerCapture(e.pointerId);
  if(L&&e.button===0&&!e.shiftKey){SEL=L;mdrag={L,ox:p.x-L.x,oy:p.y-L.y};update();return}
  if(e.button===2||e.button===1||e.shiftKey){mdrag={pan:1,sx:e.clientX,sy:e.clientY,px:MZ.px,py:MZ.py};mk.style.cursor='grabbing';return}
- mdrag={rot:1,twist:e.ctrlKey||e.metaKey||e.altKey,sx:e.clientX,sy:e.clientY,a0:Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2),r0:MZ.rot,g0:MZ.ang,p0:MZ.pit};mk.style.cursor='grabbing'});
+ MZ.rot=0;mdrag={rot:1,twist:false,sx:e.clientX,sy:e.clientY,a0:Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2),r0:MZ.rot,g0:MZ.ang,p0:MZ.pit};mk.style.cursor='grabbing'});
 mk.addEventListener('pointermove',e=>{if(!MK)return;if(!mdrag){const p=mpt(e);mk.style.cursor=facing()&&hitL(p)?'move':'grab';return}
- if(mdrag.pan){const[dx,dy]=rotPt(e.clientX-mdrag.sx,e.clientY-mdrag.sy,0,0,-MZ.rot);MZ.px=mdrag.px+dx;MZ.py=mdrag.py+dy;drawMock();return}
- if(mdrag.rot){const r=mk.getBoundingClientRect();if(!mdrag.twist){MZ.ang=((mdrag.g0-(e.clientX-mdrag.sx)*.7)%360+360)%360;MZ.pit=Math.max(-40,Math.min(40,mdrag.p0+(e.clientY-mdrag.sy)*.35))}else{const a=Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2);let v=mdrag.r0+(a-mdrag.a0)*180/Math.PI;v=((v%360)+540)%360-180;MZ.rot=Math.abs(v)<3?0:v}drawMock();return}
+ if(mdrag.pan){const[dx,dy]=rotPt(e.clientX-mdrag.sx,e.clientY-mdrag.sy,0,0,-MZ.rot);MZ.px=mdrag.px+dx;MZ.py=mdrag.py+dy;clampMZ();drawMock();return}
+ if(mdrag.rot){const r=mk.getBoundingClientRect();if(!mdrag.twist){MZ.ang=((mdrag.g0-(e.clientX-mdrag.sx)*.7)%360+360)%360;MZ.pit=isCyl()?Math.max(-22,Math.min(22,mdrag.p0+(e.clientY-mdrag.sy)*.3)):0}else{const a=Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2);let v=mdrag.r0+(a-mdrag.a0)*180/Math.PI;v=((v%360)+540)%360-180;MZ.rot=Math.abs(v)<3?0:v}drawMock();return}
  const p=mpt(e);mdrag.L.x=p.x-mdrag.ox;mdrag.L.y=p.y-mdrag.oy;update()});
-const mend=()=>{if(mdrag&&mdrag.rot){for(const t of[0,180,360])if(Math.abs(MZ.ang-t)<5)MZ.ang=t%360;if(Math.abs(MZ.pit)<3)MZ.pit=0;drawMock()}mdrag=null;mk.style.cursor='grab'};
-function zoomAt(f,cx,cy){const W=mk.clientWidth,H=mk.clientHeight,z=Math.max(.6,Math.min(8,MZ.z*f));if(cx==null){cx=W/2;cy=H/2}[cx,cy]=rotPt(cx,cy,W,H,-MZ.rot);const bx=(cx-W/2-MZ.px)/MZ.z,by=(cy-H/2-MZ.py)/MZ.z;MZ.px=cx-W/2-bx*z;MZ.py=cy-H/2-by*z;MZ.z=z;drawMock()}
+const mend=()=>{if(mdrag&&mdrag.rot){for(const t of[0,180,360])if(Math.abs(MZ.ang-t)<8)MZ.ang=t%360;if(Math.abs(MZ.pit)<3)MZ.pit=0;drawMock()}mdrag=null;mk.style.cursor='grab'};
+function clampMZ(){if(!LASTB||LASTB.px==null)return;const W=mk.clientWidth,H=mk.clientHeight,cx=(LASTB.x0+LASTB.x1)/2+(MZ.px-LASTB.px),cy=(LASTB.y0+LASTB.y1)/2+(MZ.py-LASTB.py),mx=W*.18,my=H*.18;if(cx<mx)MZ.px+=mx-cx;if(cx>W-mx)MZ.px-=cx-(W-mx);if(cy<my)MZ.py+=my-cy;if(cy>H-my)MZ.py-=cy-(H-my)}
+function zoomAt(f,cx,cy){const W=mk.clientWidth,H=mk.clientHeight,z=Math.max(.75,Math.min(3,MZ.z*f));if(cx==null){cx=W/2;cy=H/2}[cx,cy]=rotPt(cx,cy,W,H,-MZ.rot);const bx=(cx-W/2-MZ.px)/MZ.z,by=(cy-H/2-MZ.py)/MZ.z;MZ.px=cx-W/2-bx*z;MZ.py=cy-H/2-by*z;MZ.z=z;if(z<=1){MZ.px=MZ.py=0}clampMZ();drawMock()}
 mk.addEventListener('wheel',e=>{e.preventDefault();const r=mk.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 $('mz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.z;if(v==='spin'){if(SPIN)spinOff();else{$('bSpin').textContent='❚❚ Stop';$('bSpin').setAttribute('aria-pressed','true');SPIN=requestAnimationFrame(spinTick)}return}spinOff();
  if(v==='fit'){MZ={z:1,px:0,py:0,rot:0,ang:0,pit:0};drawMock()}else if(v==='front'){MZ.ang=0;MZ.pit=0;drawMock()}else if(v==='back'){MZ.ang=180;MZ.pit=0;drawMock()}else zoomAt(v==='+'?1.3:1/1.3)};mk.addEventListener('pointerup',mend);mk.addEventListener('pointercancel',mend);
-function alarm(t,yes,no,onYes,onNo){$('alT').textContent=t;$('alYes').textContent=yes;$('alNo').textContent=no;$('alarm').hidden=false;$('alYes').focus();
+function alarm(t,yes,no,onYes,onNo){$('alMsg').textContent=t;$('alYes').textContent=yes;$('alNo').textContent=no;$('alarm').hidden=false;$('alYes').focus();
  $('alYes').onclick=()=>{$('alarm').hidden=true;if(onYes)onYes()};$('alNo').onclick=()=>{$('alarm').hidden=true;if(onNo)onNo()}}
 $('col').onclick=e=>{const b=e.target.closest('button');if(b){ST.col=b.dataset.v;update()}};
 $('col').oninput=e=>{if(e.target.id==='colC'){ST.col=e.target.value;update()}};
@@ -908,7 +925,8 @@ function composeSheet(b,Pf,k,white){const c=document.createElement('canvas');c.w
  return c}
 
 /* jobs: UI */
-function drawJobs(){{const n=J.reduce((a,e)=>a+e.qty,0);$('wsN').hidden=!n;$('wsN').textContent=n}if(window.__biz)setTimeout(renderQuote,0);$('mirC').checked=mirOf(ST.jt);$('mirH').textContent=ST.jt==='sub'?'(needed for sublimation)':'(only if your shop asks)';const m=ST.jt,Pf=prof(m),list=J.filter(e=>e.m===m);BINS[m]=pack(pieces(m),Pf);const bins=BINS[m];SHI[m]=Math.min(SHI[m],Math.max(0,bins.length-1));
+const PEND=new Set();
+function drawJobs(){for(const e of J)if(!IMG.has(e.id)&&e.blob&&!PEND.has(e.id)){PEND.add(e.id);createImageBitmap(e.blob).then(b=>{IMG.set(e.id,b);PEND.delete(e.id);drawJobs()}).catch(()=>PEND.delete(e.id))}{const n=J.reduce((a,e)=>a+e.qty,0);$('wsN').hidden=!n;$('wsN').textContent=n}if(window.__biz)setTimeout(renderQuote,0);$('mirC').checked=mirOf(ST.jt);$('mirH').textContent=ST.jt==='sub'?'(needed for sublimation)':'(only if your shop asks)';const m=ST.jt,Pf=prof(m),list=J.filter(e=>e.m===m);BINS[m]=pack(pieces(m),Pf);const bins=BINS[m];SHI[m]=Math.min(SHI[m],Math.max(0,bins.length-1));
  $('jtabs').innerHTML=['sub','dtf','uv'].map(k=>{const n=J.filter(e=>e.m===k).reduce((a,e)=>a+e.qty,0);return`<button data-v="${k}" aria-pressed="${k===m}">${MT[k].n}${n?` (${n})`:''}</button>`}).join('');
  const has=list.length>0;$('jEmpty').hidden=has;$('jBtns').hidden=!has;for(const id of['ePdf','eTk','ePng'])$(id).disabled=!bins.length;
  const cv=$('sh'),dpr=devicePixelRatio||1,b=bins[SHI[m]],len=b?b.len:(Pf.fixed?Pf.H:Pf.W*.6),bw0=Math.max(200,$('shBox').clientWidth-4),k0=Math.min(bw0/Pf.W,Math.max(380,innerHeight*.66)/len),kk=k0*SHZ,ch=len*kk,cwr=Pf.W*kk;$('shzT').textContent=Math.round(SHZ*100)+'%';
@@ -952,8 +970,11 @@ async function makeJob(qty,label){const A=area(),meta={m:ST.m,name:item().n,det:
  const blob=await new Promise(r=>out.toBlob(r,'image/png'));
  const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...meta,w:+w.toFixed(3),h:+h.toFixed(3),qty,label,blob};IMG.set(e.id,out);J.push(e);return e}
 $('bAdd').onclick=()=>{const low=LY.filter(L=>dpiOf(L)<150);if(low.length)alarm(`${low.map(L=>`${L.name} (${Math.round(dpiOf(L))} DPI)`).join(', ')} will print blurry. Add to the job anyway?`,'Add anyway','Go back',doAdd);else doAdd()};
-async function doAdd(){const q=Math.max(1,Math.min(999,parseInt($('aq').value)||1)),e=await makeJob(q,$('al').value.trim());if(!e)return;
- $('al').value='';$('aq').value=1;ST.jt=e.m;saveJ();drawJobs();snapLy().then(d=>logEv('job',`Added ${q} × ${e.name} (${MT[e.m].n}, ${f1(e.w)} × ${f1(e.h)} cm${e.label?', '+e.label:''}) to the job. Click to reopen this design`,'sheets',d));$('addMsg').textContent=`Added ${q} × ${e.name} at ${f1(e.w)} × ${f1(e.h)} cm.`}
+async function doAdd(){const q=Math.max(1,Math.min(999,parseInt($('aq').value)||1)),e=await makeJob(q,$('al').value.trim());if(!e){toast($('addMsg').textContent,'mid');return}
+ $('al').value='';$('aq').value=1;ST.jt=e.m;saveJ();drawJobs();snapLy().then(d=>logEv('job',`Added ${q} × ${e.name} (${MT[e.m].n}, ${f1(e.w)} × ${f1(e.h)} cm${e.label?', '+e.label:''}) to the job. Click to reopen this design`,'sheets',d));$('addMsg').textContent=`Added ${q} × ${e.name} at ${f1(e.w)} × ${f1(e.h)} cm.`;
+ let sw='';
+ {const Pf=prof(e.m),uw=Pf.W-2*Pf.M,uh=Pf.H-2*Pf.M,fits=(e.w<=uw&&e.h<=uh)||(e.h<=uw&&e.w<=uh),sh=e.m==='sub'?CFG.paper:`${f1(Pf.W)} × ${f1(Pf.H)} cm`;
+  toast(fits?`Added ${q} × ${e.name} (${f1(e.w)} × ${f1(e.h)} cm) to Job sheets.${sw}`:`Added, but ${f1(e.w)} × ${f1(e.h)} cm does not fit the ${sh} sheet. Change the sheet size in Job sheets`,fits?'':'bad','View sheets',()=>showWS('sheets'))}}
 $('bFill').onclick=async()=>{if(ST.jt!==ST.m){$('dlMsg').textContent=`Switch the method to ${MT[ST.jt].n} to fill this sheet.`;return}
  const Pf=prof(ST.m),before=pack(pieces(ST.m),Pf).length,lens=Pf.fixed?0:pack(pieces(ST.m),Pf).reduce((a,c)=>a+c.len,0),e=await makeJob(1,$('al').value.trim());if(!e)return;
  const ok=()=>{const b=pack(pieces(ST.m),Pf);return b.length===before&&(Pf.fixed||b.reduce((a,c)=>a+c.len,0)<=lens+1e-6)};
@@ -1031,7 +1052,7 @@ $('ePng').onclick=async()=>{const m=ST.jt,Pf=prof(m),b=BINS[m][SHI[m]];if(!b)ret
 $('bMock').onclick=async()=>{const W=1400,H=1500,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),A=area(),it=item();
  const g=x.createRadialGradient(W/2,H*.4,50,W/2,H*.4,W*.8);g.addColorStop(0,'#1d1d1d');g.addColorStop(1,'#0a0a0a');x.fillStyle=g;x.fillRect(0,0,W,H);
  if(LOGO.complete&&LOGO.naturalWidth)x.drawImage(LOGO,60,50,150*LOGO.naturalWidth/LOGO.naturalHeight*.6,90);
- x.save();x.translate(40,170);DFS=24;paintMock(x,W-80,H-420,0);DFS=12;x.restore();
+ x.save();x.translate(40,170);DFS=24;paintMockP(x,W-80,H-420,0);DFS=12;x.restore();
  x.fillStyle='#ecebe7';x.font='400 52px "Gilda Display",serif';x.fillText(`${it.n}, ${detail(A)}`,60,H-150);
  x.font='400 28px "Inter Tight",sans-serif';x.fillStyle='#9b9b9b';x.fillText(`${MT[ST.m].n}, print area ${f1(A.w)} × ${f1(A.h)} cm. Preview for approval, colours on screen may differ.`,60,H-98);
  x.fillText('kovagency.com',60,H-52);const b=await new Promise(r=>c.toBlob(r,'image/png'));await save(`KOVA-mockup-${it.id}-${stamp()}.png`,b)};
@@ -1094,6 +1115,11 @@ function showWS(v){for(const b of $('wst').children)b.setAttribute('aria-pressed
 $('wst').onclick=e=>{const b=e.target.closest('button');if(b)showWS(b.dataset.ws)};
 new ResizeObserver(()=>drawMock()).observe($('mkBox'));
 syncPanels();
+$('ppr').onclick=e=>{const b=e.target.closest('button');if(!b)return;CFG.paper=b.dataset.p;try{localStorage.setItem('kps-cfg2',JSON.stringify(CFG))}catch(_){}SHI.sub=0;drawJobs();update();toast(`Sublimation paper set to ${b.dataset.p}. Print areas and sheets now fit ${b.dataset.p}.`)};
+/* ===== toast ===== */
+let toT=0;function toast(t,kind,label,fn){const el=$('toast');$('toastT').textContent=t;el.className='toast'+(kind?' '+kind:'');const a=$('toastA');a.hidden=!label;if(label){a.textContent=label;a.onclick=()=>{el.hidden=true;fn()}}el.hidden=false;clearTimeout(toT);toT=setTimeout(()=>{el.hidden=true},label?6000:3800)}
+$('toastX').onclick=()=>{$('toast').hidden=true};
+for(const id of['dlMsg','qMsg','lbMsg','ckMsg','bkMsg']){let last='';new MutationObserver(()=>{const t=$(id).textContent.trim();if(!t||t===last)return;last=t;toast(t,/could not|not set up|first|wrong|error|fail|no free/i.test(t)?'mid':'')}).observe($(id),{childList:true,characterData:true,subtree:true})}
 /* ===== activity log ===== */
 let LOG=[];try{LOG=JSON.parse(localStorage.getItem('kps-log')||'[]')}catch(e){}
 const LOGC={design:'#ecebe7',job:'var(--c)',order:'var(--m)',file:'#8a8f98',lib:'#9fe0b0',sup:'var(--y)',cloud:'#5aa9e6'};
@@ -1134,7 +1160,7 @@ function printCost(sp,m,bins,Pf){const r=+sp[rateKey(m)];if(!(r>0))return null;i
 ST.q=Object.assign({margin:40,disc:0,vat:14,setup:'',deliv:'',round:5,client:'',phone:'',due:'',valid:7,notes:'',bsel:{},ssel:{},psup:''},ST.q||{});
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const supN=id=>(PB.suppliers.find(s=>s.id===id)||{}).name||'Supplier';
-const money=v=>`${(Math.round(v*100)/100).toLocaleString('en-US',{maximumFractionDigits:2})} EGP`;
+const money=v=>`${((Math.round(v*100)/100)||0).toLocaleString('en-US',{maximumFractionDigits:2})} EGP`;
 const itemOf=e=>e.item||(ITEMS.find(i=>i.n===e.name)||{}).id;
 const sheetKey=m=>m==='sub'?CFG.paper:`${+CFG[m].W}x${+CFG[m].H}`;
 const normSz=v=>String(v||'').toLowerCase().replace(/\s|cm/g,'').replace('×','x');
@@ -1151,7 +1177,7 @@ function quote(){const Q=ST.q,ms={},lines=[],used=[];
  return{lines,ms,sups,chosen,sub,disc,setup,del,net,vat,total:net+vat,cost,profit:net-del-cost,noBlank:PB.blanks.length?lines.filter(l=>!l.pick).length:0,noSheet:Object.keys(ms).filter(m=>!ms[m].pick)}}
 function syncQuoteInputs(){for(const el of document.querySelectorAll('[data-q]'))if(document.activeElement!==el)el.value=ST.q[el.dataset.q]??''}
 function renderQuote(){const q=quote(),Q=ST.q;
- const w=[];if(!J.length)w.push('Add designs to the job to build a quote.');if(q.noBlank)w.push(`${q.noBlank} line${q.noBlank>1?'s have':' has'} no blank price yet. Add it in Suppliers and prices.`);if(J.length&&!PB.suppliers.length)w.push('Add your suppliers and their prices in Suppliers and prices first.');else for(const m of q.noSheet)w.push(`${q.chosen?esc(q.chosen.sp.name)+' has':'No supplier has'} no ${RK.find(r=>r[0]===rateKey(m))[1]} price yet. Add it in Suppliers and prices.`);
+ const w=[];if(!J.length)w.push('Add designs to the job to build a quote.');if(q.noBlank)w.push(`${q.noBlank} line${q.noBlank>1?'s have':' has'} no blank price yet. Add it in Suppliers and prices.`);if(J.length&&!PB.suppliers.length)w.push('Add your suppliers and their prices in Suppliers and prices first.');else for(const m of q.noSheet)w.push(q.chosen?`${esc(q.chosen.sp.name)} has no ${RK.find(r=>r[0]===rateKey(m))[1]} price yet. Add it in Suppliers, or pick another supplier.`:`No supplier has a ${RK.find(r=>r[0]===rateKey(m))[1]} price yet. Add it in Suppliers.`);
  $('qWarn').innerHTML=w.map(t=>`<div class="warnbox">${esc(t)}</div>`).join('');
  const ub=Object.keys(q.ms);$('qSheets').innerHTML=ub.length?`<div><p class="lab"><label for="qPs">Print supplier</label></p><select id="qPs" data-ps="1"><option value="">Cheapest automatically${q.sups.some(x=>x.ok)?'':' (none has all prices)'}</option>${q.sups.map(x=>`<option value="${x.sp.id}" ${Q.psup===x.sp.id?'selected':''}>${esc(x.sp.name)}, ${x.ok?money(x.tot):'missing a price'}</option>`).join('')}</select></div>
  <div style="grid-column:span 3"><p class="lab">Print cost for this job${q.chosen?' from '+esc(q.chosen.sp.name):''}</p>${ub.map(m=>{const M=q.ms[m];return`<div class="hint" style="margin:2px 0">${MT[m].n}: ${M.pc?`${M.pc.txt} = <b style="color:var(--fg)">${money(M.pc.cost)}</b>`:'no price'}</div>`}).join('')}</div>`:'';
@@ -1357,7 +1383,7 @@ body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
 #ed{margin:auto;flex:none}
 .views .mk{display:flex;flex-direction:column;min-height:0;min-width:0;border:0;border-left:1px solid var(--line);border-radius:0;padding:10px 12px}
 .views[data-v=mk] .mk{border-left:0}
-#mkBox{flex:1;min-height:0;position:relative}#mock{position:absolute;inset:0;width:100%;height:100%}
+#mkBox{flex:1;min-height:200px;position:relative;overflow:hidden}.views .mk{overflow-y:auto}#mock{position:absolute;inset:0;width:100%;height:100%}
 .mk .mv{margin-top:6px}.mk .mv button{min-height:30px;font-size:12px;padding:0 10px}
 .mk .row .btn{min-height:34px;font-size:13px}
 .stage .warns{flex:none;max-height:112px;overflow:auto;padding:6px 12px;border-top:1px solid var(--line);background:#0c0c0c;gap:4px}
@@ -1396,5 +1422,17 @@ body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
 .ae em{font-style:normal;width:7px;height:7px;border-radius:50%;flex:none;align-self:center}
 @media(max-width:1100px){.logd{top:0}}
 </style>
+<style>
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:14px;background:#ecebe7;color:#0a0a0a;padding:10px 12px 10px 18px;border-radius:2px;box-shadow:0 18px 50px rgba(0,0,0,.6);font-size:14px;font-weight:500;max-width:min(680px,92vw);animation:tin .18s ease-out}
+.toast[hidden]{display:none}
+.toast.bad{background:#ff8a98}.toast.mid{background:#ffdc8a}
+.toast button{background:none;border:0;cursor:pointer;color:inherit;font:inherit}
+#toastA{border:1px solid rgba(0,0,0,.35);border-radius:2px;padding:5px 12px;font-weight:600;white-space:nowrap}
+#toastX{opacity:.6;padding:4px}
+@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.mk .mv{flex-wrap:wrap;justify-content:center;gap:4px}.mk .mv button{min-height:30px;font-size:12px;padding:0 9px}
+#bMock{background:#ecebe7!important;color:#0a0a0a!important;border-color:#ecebe7!important;font-weight:600}
+</style>
+<style>#edzT{display:none}.obar{gap:8px}#ppr::before{content:"Paper";align-self:center;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:0 8px}</style>
 </body>
 </html>
