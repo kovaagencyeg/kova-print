@@ -279,7 +279,7 @@ input[type=range]{width:100%;accent-color:#ecebe7}
       <div class="row" id="nav" style="align-items:center;color:#e8eaee"><button class="ic" id="prev" aria-label="Previous sheet" style="width:44px">‹</button><span id="navT" style="font-weight:600"></span><button class="ic" id="next" aria-label="Next sheet" style="width:44px">›</button></div>
     </div>
     <div>
-      <div style="margin-bottom:16px"><p class="lab">Sheet size</p><div class="chips" id="sz"></div><label class="ck" style="margin-top:10px"><input type="checkbox" id="mirC">Mirror the print file <span class="hint" id="mirH" style="margin-left:4px"></span></label></div>
+      <div style="margin-bottom:16px"><p class="lab">Sheet size</p><div class="chips" id="sz"></div><label class="ck" style="margin-top:10px"><input type="checkbox" id="cutC"><span id="cutL">Cut marks and names</span> <span class="hint" style="margin-left:4px">(only if you cut the prints apart)</span></label><label class="ck" style="margin-top:6px"><input type="checkbox" id="mirC">Mirror the print file <span class="hint" id="mirH" style="margin-left:4px"></span></label></div>
       <div class="big" id="jStat"></div>
       <p id="jSub" style="margin:.4em 0 0;color:var(--mut)"></p>
       <div class="row" style="margin-top:14px">
@@ -491,12 +491,17 @@ const P={teeF:'M62 4Q90 30 118 4L150 12L180 48L160 62L140 50L140 140L40 140L40 5
  poloF:'M62 4Q90 20 118 4L150 12L180 48L160 62L140 50L140 140L40 140L40 50L20 62L0 48L30 12Z',poloC:'M62 4L76 22L90 12L104 22L118 4',placket:'M90 14L90 44',
  hoodF:'M62 4Q90 30 118 4L150 12L176 132L158 136L140 62L140 150L40 150L40 62L22 136L4 132L30 12Z',hoodB:'M62 4Q90 14 118 4L150 12L176 132L158 136L140 62L140 150L40 150L40 62L22 136L4 132L30 12Z',
  hood:'M56 8C48 -22 132 -22 124 8Z',hoodBack:'M56 6C50 -16 130 -16 124 6L118 40Q90 50 62 40Z',pocket:'M56 108L124 108L134 146L46 146Z',strings:'M82 26L80 54M98 26L100 54',hem:'M40 134L140 134'};
-const GUIDE={sub:['Print the PDF at Actual size / 100%, never Fit to page.','Mugs: tape tight, 190 to 200°C for 160 to 180 s.','Shirts: polyester 65%+, pre-press 5 s, then 195 to 200°C for 45 to 60 s.','Peel while hot. Colours look dull on paper until pressed.'],
- dtf:['Send the print file PDF with the job ticket.','Ask the shop to place the PDF at 100% without scaling or re-nesting. The page is the exact film size.','Press at 150 to 165°C for 10 to 15 s, medium pressure.','Peel hot or cold as the film needs, then re-press 5 s with baking paper.'],
- uv:['Send the print file PDF with the job ticket.','Clean the surface with alcohol and let it dry.','Peel the backing, place the transfer, rub firmly with a squeegee for 20 to 30 s.','Peel the top film slowly at a low angle. No washing for 24 hours.']};
-let CFG={paper:'A4',marks:true,filmL:false,trim:false,dtf:{W:60,H:100,G:.5,P:0},uv:{W:30,H:100,G:.4,P:0}};
+const GUIDE={
+ sub:{t:'Sublimation, Epson L3252',g:[['Before the first print',['Use a printer that has only ever had sublimation ink. If normal Epson ink went in first, transfers will look weak.','Load sublimation paper bright white side facing the print side, A4 in the rear tray.','Install the ICC colour profile from your ink supplier if you have one. Without it reds and skin tones can shift a little.','Do a test print first: a small logo with red, blue, black and a skin tone, then press it.']],
+  ['In the print window',['Open the PDF in Adobe Acrobat Reader or Microsoft Edge.','Scale: Actual size / 100%. Never Fit to page, or the mug wrap will not close.','Paper size A4, borderless off.','Paper type: Epson Premium Glossy or Matte. Quality: High.','Mirror image: OFF. The file is already mirrored for you.','Colour: leave on the driver default unless you installed an ICC profile.']],
+  ['Pressing',['Colours look dull on paper. They come alive after pressing.','Ceramic mugs: tape the paper tight, 180 to 200°C for 150 to 180 s, medium pressure.','Polyester shirts (65% polyester or more, white or light): pre-press 5 s, then 195 to 200°C for 45 to 60 s.','Coasters, mouse pads, lanyards: 190 to 200°C for 45 to 70 s.','Peel while hot, in one smooth move. Use baking paper on top to protect the press.']]]},
+ dtf:{t:'DTF',g:[['Sending to the print shop',['Send the print file PDF plus the job ticket.','Ask them to print at 100% with no scaling or re-nesting. The page is the exact film size.','Mirror stays off for DTF unless your shop asks for it (switch in Job sheets).']],
+  ['Pressing',['Cotton, polyester and blends, any colour.','Pre-press the garment 5 s to remove moisture.','150 to 165°C for 10 to 15 s, medium pressure.','Peel hot or cold as the film says, then re-press 5 s with baking paper for a softer, longer lasting print.','First wash after 24 hours, inside out, cold.']]]},
+ uv:{t:'UV DTF',g:[['Sending to the print shop',['Send the print file PDF plus the job ticket. Choose 30 or 60 cm film in Job sheets to match the shop.','Ask for print at 100% with no scaling. Mirror stays off.','Small gaps between stickers are already in the file so they cut apart easily.']],
+  ['Applying (no heat)',['Works on hard, smooth surfaces: thermal mugs, standard mugs, glass, metal, plastic, notebooks, phone cases, power banks, pens.','Clean the surface with alcohol and let it dry.','Peel the backing, place the transfer, rub firmly with a squeegee for 20 to 30 s.','Peel the top film slowly at a low angle.','No washing or dishwasher for 24 hours. Hand wash after that for longest life.']]]}};
+let CFG={paper:'A4',marks:false,filmL:false,trim:false,dtf:{W:60,H:100,G:.5,P:0},uv:{W:30,H:100,G:.4,P:0}};
 let ST={m:'dtf',item:'tee',fit:'adult',size:'M',pl:'front',col:'#ffffff',ov:{},bg:false,bgc:'#111111',jt:'dtf',mv:'f',whole:false,meas:true,pinL:true,pinR:true,gd:{},ad:{},idim:{},mir:{sub:true,dtf:false,uv:false}};
-try{Object.assign(CFG,JSON.parse(localStorage.getItem('kps-cfg2')||'{}'))}catch(e){}
+try{Object.assign(CFG,JSON.parse(localStorage.getItem('kps-cfg2')||'{}'))}catch(e){}if(!CFG.mk2){CFG.marks=false;CFG.mk2=1}
 try{Object.assign(ST,JSON.parse(localStorage.getItem('kps-st')||'{}'))}catch(e){}
 let EZ=1,SELS=new Set(),CLIP=[],SHZ=1,CROP=null,MZ={z:1,px:0,py:0,rot:0,ang:0,pit:0},BR={m:null,s:.6},PICK=false,STK=[],HP=null,PVB='chk',PVO=false,DFS=12,MK=null,mdrag=null,LY=[],SEL=null,EK=1,J=[],DB=null,DL=null,raf=0,drag=null,guideL=null,lastKey='',lid=0,BINS={sub:[],dtf:[],uv:[]};
 const EG=28,SHI={sub:0,dtf:0,uv:0},IMG=new Map(),URLS=new Map();
@@ -926,7 +931,7 @@ function composeSheet(b,Pf,k,white){const c=document.createElement('canvas');c.w
 
 /* jobs: UI */
 const PEND=new Set();
-function drawJobs(){for(const e of J)if(!IMG.has(e.id)&&e.blob&&!PEND.has(e.id)){PEND.add(e.id);createImageBitmap(e.blob).then(b=>{IMG.set(e.id,b);PEND.delete(e.id);drawJobs()}).catch(()=>PEND.delete(e.id))}{const n=J.reduce((a,e)=>a+e.qty,0);$('wsN').hidden=!n;$('wsN').textContent=n}if(window.__biz)setTimeout(renderQuote,0);$('mirC').checked=mirOf(ST.jt);$('mirH').textContent=ST.jt==='sub'?'(needed for sublimation)':'(only if your shop asks)';const m=ST.jt,Pf=prof(m),list=J.filter(e=>e.m===m);BINS[m]=pack(pieces(m),Pf);const bins=BINS[m];SHI[m]=Math.min(SHI[m],Math.max(0,bins.length-1));
+function drawJobs(){for(const e of J)if(!IMG.has(e.id)&&e.blob&&!PEND.has(e.id)){PEND.add(e.id);createImageBitmap(e.blob).then(b=>{IMG.set(e.id,b);PEND.delete(e.id);drawJobs()}).catch(()=>PEND.delete(e.id))}{const n=J.reduce((a,e)=>a+e.qty,0);$('wsN').hidden=!n;$('wsN').textContent=n}if(window.__biz)setTimeout(renderQuote,0);$('mirC').checked=mirOf(ST.jt);$('cutC').checked=ST.jt==='sub'?!!CFG.marks:!!CFG.filmL;$('cutL').textContent=ST.jt==='sub'?'Cut marks and names':'Names under each print';$('mirH').textContent=ST.jt==='sub'?'(needed for sublimation)':'(only if your shop asks)';const m=ST.jt,Pf=prof(m),list=J.filter(e=>e.m===m);BINS[m]=pack(pieces(m),Pf);const bins=BINS[m];SHI[m]=Math.min(SHI[m],Math.max(0,bins.length-1));
  $('jtabs').innerHTML=['sub','dtf','uv'].map(k=>{const n=J.filter(e=>e.m===k).reduce((a,e)=>a+e.qty,0);return`<button data-v="${k}" aria-pressed="${k===m}">${MT[k].n}${n?` (${n})`:''}</button>`}).join('');
  const has=list.length>0;$('jEmpty').hidden=has;$('jBtns').hidden=!has;for(const id of['ePdf','eTk','ePng'])$(id).disabled=!bins.length;
  const cv=$('sh'),dpr=devicePixelRatio||1,b=bins[SHI[m]],len=b?b.len:(Pf.fixed?Pf.H:Pf.W*.6),bw0=Math.max(200,$('shBox').clientWidth-4),k0=Math.min(bw0/Pf.W,Math.max(380,innerHeight*.66)/len),kk=k0*SHZ,ch=len*kk,cwr=Pf.W*kk;$('shzT').textContent=Math.round(SHZ*100)+'%';
@@ -954,6 +959,7 @@ async function fillSheet(){const e=await makeJob(1,$('al').value.trim());if(!e)r
  if(!one(1).length){J=J.filter(q=>q!==e);IMG.delete(e.id);$('addMsg').textContent='This design is bigger than the sheet.';return}
  let lo=1,hi=2;while(one(hi).length===1&&hi<4000){lo=hi;hi*=2}while(hi-lo>1){const md=(lo+hi)>>1;if(one(md).length===1)lo=md;else hi=md}
  e.qty=lo;ST.jt=e.m;SHI[e.m]=0;saveJ();drawJobs();$('addMsg').textContent=`Added ${lo} copies of ${f1(e.w)} × ${f1(e.h)} cm, one full ${e.m==='sub'?CFG.paper:prof(e.m).W+' × '+prof(e.m).H+' cm'} sheet.`}
+$('cutC').onchange=e=>{if(ST.jt==='sub')CFG.marks=e.target.checked;else CFG.filmL=e.target.checked;try{localStorage.setItem('kps-cfg2',JSON.stringify(CFG))}catch(_){}drawJobs()};
 $('mirC').onchange=e=>{ST.mir=Object.assign({sub:true,dtf:false,uv:false},ST.mir||{});ST.mir[ST.jt]=e.target.checked;try{localStorage.setItem('kps-st',JSON.stringify(ST))}catch(_){}drawJobs()};
 $('jtabs').onclick=e=>{const b=e.target.closest('button');if(b){ST.jt=b.dataset.v;drawJobs();update()}};
 $('prev').onclick=()=>{SHI[ST.jt]=Math.max(0,SHI[ST.jt]-1);drawJobs()};$('next').onclick=()=>{SHI[ST.jt]++;drawJobs()};
@@ -1319,7 +1325,7 @@ syncQuoteInputs();window.__biz=1;if(ST.ws&&ST.ws!=='design')setTimeout(()=>showW
 /* start */
 const LOGO=new Image();LOGO.src=document.querySelector('.brand img').src;
 $('col').innerHTML=['#ffffff','#111111','#1f2a44','#1d4fbf','#5aa9e6','#b3202a','#6e1423','#1f7a3a','#f2c500','#ef7d00','#5b2a86','#e5007e','#f4a6c6','#8a8f98','#e9dfc9'].map(c=>`<button data-v="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')+'<input type="color" id="colC" aria-label="Custom colour">';
-$('guide').innerHTML=['sub','dtf','uv'].map(m=>`<div style="--k:${MT[m].c}"><h3>${MT[m].n}</h3><ol>${GUIDE[m].map(t=>`<li>${t}</li>`).join('')}</ol></div>`).join('');
+$('guide').innerHTML=`<h2 class="gh">Printer and press settings</h2>`+['sub','dtf','uv'].map(m=>`<div style="--k:${MT[m].c}"><h3>${GUIDE[m].t}</h3>${GUIDE[m].g.map(([h,l])=>`<p class="gs">${h}</p><ol>${l.map(t=>`<li>${t}</li>`).join('')}</ol>`).join('')}</div>`).join('');
 function sample(){const c=document.createElement('canvas');c.width=2600;c.height=2600;const x=c.getContext('2d');x.scale(2.6,2.6);x.fillStyle='#e5007e';x.beginPath();x.arc(500,500,480,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(500,500,380,0,7);x.fill();
  x.fillStyle='#111';x.font='800 170px "Inter Tight",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('YOUR',500,430);x.fillStyle='#00a3e0';x.fillText('LOGO',500,590);return c}
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
@@ -1434,5 +1440,6 @@ body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
 #bMock{background:#ecebe7!important;color:#0a0a0a!important;border-color:#ecebe7!important;font-weight:600}
 </style>
 <style>#edzT{display:none}.obar{gap:8px}#ppr::before{content:"Paper";align-self:center;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:0 8px}</style>
+<style>.guide .gh{grid-column:1/-1;font-size:30px;margin:8px 0 0}.guide .gs{margin:14px 0 4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.guide .gs:first-of-type{margin-top:4px}</style>
 </body>
 </html>
