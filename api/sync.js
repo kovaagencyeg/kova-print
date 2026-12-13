@@ -1,9 +1,10 @@
 // Cloud save and load for the whole studio (settings, prices, design, jobs, library, orders).
 // The browser sends the backup in parts of about 3 MB because Vercel limits one request to 4.5 MB.
-import { write, read, keyOk, bodyText, removePrefix } from './_lib.js';
+import { write, read, keyOk, bodyText, removePrefix, cors } from './_lib.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  if (cors(req, res)) return;
   if (!process.env.STUDIO_KEY) return res.status(500).json({ error: 'STUDIO_KEY is not set in Vercel yet.' });
   if (!keyOk(req)) return res.status(401).json({ error: 'Wrong studio key.' });
   try {

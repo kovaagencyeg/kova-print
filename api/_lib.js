@@ -33,3 +33,12 @@ export async function removePrefix(prefix) {
     /* old copies are only clutter, never fail a save for them */
   }
 }
+
+// Lets the offline copy of the studio (opened from a file on the laptop) reach the cloud when online.
+export function cors(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', 'content-type, x-studio-key');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  if (req.method === 'OPTIONS') { res.status(204).end(); return true; }
+  return false;
+}

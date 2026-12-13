@@ -3,10 +3,11 @@
 // GET ?id=: read the package and any decisions (public, the id is a long random code).
 // POST ?id=&decide=1: the client approves or asks for changes.
 import crypto from 'node:crypto';
-import { write, read, keyOk, bodyText } from './_lib.js';
+import { write, read, keyOk, bodyText, cors } from './_lib.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  if (cors(req, res)) return;
   try {
     const id = String(req.query.id || '').replace(/[^a-f0-9]/gi, '').slice(0, 40);
     if (req.method === 'POST' && !req.query.decide) {
