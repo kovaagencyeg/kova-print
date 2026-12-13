@@ -246,6 +246,7 @@ input[type=range]{width:100%;accent-color:#ecebe7}
     <p class="hint" id="grpMsg" style="margin:0"></p>
   </div>
   <div class="add">
+    <label class="ck" style="margin:0 0 4px"><input type="checkbox" id="aTight">Print only the design, not the empty space</label><p class="hint" id="aTightH" style="margin:0 0 8px">Saves paper and film. The job ticket tells you where to place it on the item.</p>
     <div class="two"><div><p class="lab"><label for="aq">Quantity</label></p><input type="number" id="aq" value="1" min="1" max="999"></div><div><p class="lab"><label for="al">Name or order</label></p><input type="text" id="al" maxlength="40" placeholder="Optional"></div></div>
     <div class="chips" id="qq"><button data-q="1">1</button><button data-q="5">5</button><button data-q="10">10</button><button data-q="20">20</button><button data-q="50">50</button><button data-q="100">100</button></div>
     <button class="btn acc" id="bAdd">Add to job</button>
@@ -1052,10 +1053,12 @@ $('jl').onclick=e=>{const b=e.target.closest('button'),r=e.target.closest('.qr')
  if(b.dataset.a==='x'||it.qty<1){logEv('job',`Removed ${it.name} (${f1(it.w)} × ${f1(it.h)} cm) from the job`,'sheets',{type:'jobs',list:[Object.assign({},it,{qty:Math.max(1,it.qty)})]});J=J.filter(q=>q!==it);const u=URLS.get(it.id);if(u){URL.revokeObjectURL(u);URLS.delete(it.id)}}saveJ();drawJobs()};
 async function makeJob(qty,label){const A=area(),meta={m:ST.m,name:item().n,det:detail(A),item:ST.item,fit:ST.fit,size:ST.size};if(!LY.length){$('addMsg').textContent='Add a logo or text first.';return null}
  const c=designCanvas(A,CM);let out=c,w=A.w,h=A.h,ox0=0,oy0=0;
- if(A.trim){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
+ const doTrim=A.trim||(ST.tight!==false&&!(ST.bg&&ST.m==='sub'));
+ if(doTrim){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
   for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>8){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
   if(x1<0){$('addMsg').textContent='The design is outside the print area.';return null}
   out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;out.getContext('2d').drawImage(c,-x0,-y0);w=out.width/CM;h=out.height/CM;ox0=x0/CM;oy0=y0/CM}
+ if(doTrim&&!A.trim&&(Math.abs(w-A.w)>.05||Math.abs(h-A.h)>.05)){meta.det+=`, place it ${f1(ox0)} cm from the left and ${f1(oy0)} cm from the top of the ${f1(A.w)} × ${f1(A.h)} cm area`;if(A.wrap&&A.hd){const d=Math.abs(ox0+w/2-A.w/2);meta.det+=d<.3?' (centred on the front, opposite the handle)':` (centre ${f1(d)} cm from the front, opposite the handle)`}}
  if(A.app&&A.pl!=='sleeve'){const top=A.my+oy0-A.col,cx=A.mx+ox0+w/2-A.mid,side=(cx>0)!==(A.view==='back')?"wearer's left":"wearer's right";meta.det+=`, top ${f1(top)} cm below collar, ${Math.abs(cx)<.3?'centred':`${f1(Math.abs(cx))} cm to ${side}`}`}
  const blob=await new Promise(r=>out.toBlob(r,'image/png'));
  let ly=null;try{ly=await serialLayers()}catch(_){}
@@ -1066,6 +1069,7 @@ function setEdit(id){EDJ=id;const on=!!id;$('tCan').hidden=!on;$('tAdd').textCon
 async function editJob(e){if(!e)return;checkpoint();const s=e.st||{};if(s.m&&ITEMS.some(i=>i.id===s.item&&i.m[s.m])){ST.m=s.m;ST.item=s.item;if(s.fit)ST.fit=s.fit;if(s.size)ST.size=s.size;if(s.pl)ST.pl=s.pl;if(s.col)ST.col=s.col;ST.whole=!!s.whole;lastKey=''}
  if(e.ly&&e.ly.length)LY=await deserialLayers(e.ly);else{const bm=await createImageBitmap(e.blob),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);const A0=area(),L={id:++lid,t:'img',name:e.name+' print',raw:c,rot:0,bg:bgDef(),aim:null,man:null};compose(L);L.w=Math.min(e.w,A0.w);L.x=A0.w/2;L.y=A0.h/2;LY=[L]}
  SELS=new Set();SEL=LY[LY.length-1]||null;CROP=null;$('aq').value=e.qty;$('al').value=e.label||'';setEdit(e.id);if(typeof syncUI==='function')syncUI();showWS('design');update();toast(`Editing ${e.name}. Make your changes, then press Update job.`,'','Cancel',()=>setEdit(null))}
+$('aTight').checked=ST.tight!==false;$('aTight').onchange=e=>{ST.tight=e.target.checked;try{localStorage.setItem('kps-st',JSON.stringify(ST))}catch(_){}toast(e.target.checked?'Only the design will be printed, the empty space is left out.':'The full print area will be printed, including empty space.')};
 $('tCan').onclick=()=>{setEdit(null);toast('Edit cancelled. The job is unchanged.')};
 async function doAdd(){const q=Math.max(1,Math.min(999,parseInt($('aq').value)||1)),e=await makeJob(q,$('al').value.trim());if(!e){toast($('addMsg').textContent,'mid');return}
  if(EDJ){const old=J.find(x=>x.id===EDJ);J.splice(J.indexOf(e),1);if(old){J[J.indexOf(old)]=e;const u=URLS.get(old.id);if(u){URL.revokeObjectURL(u);URLS.delete(old.id)}for(const mm of['sub','dtf','uv']){const O=(ST.lay||{})[mm];if(O)for(const k in O)if(k.startsWith(old.id+'#'))delete O[k]}}else J.push(e);
