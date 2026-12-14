@@ -205,7 +205,7 @@ input[type=range]{width:100%;accent-color:#ecebe7}
 </style>
 <aside class="pan pr" id="pR" aria-label="Design layers">
   <div class="pbar"><span class="lab" style="margin:0">Layers</span><button class="pin" data-p="R"></button></div>
-  <label class="drop" id="drop"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><b>Upload logo or artwork</b><small>PNG with transparency is best. JPG works with background removal.</small></span><input type="file" id="file" accept="image/*" multiple hidden></label>
+  <label class="drop" id="drop"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><b>Upload logo or artwork</b><small>PNG with transparency is best. PDF and JPG work too.</small></span><input type="file" id="file" accept="image/*,application/pdf,.pdf" multiple hidden></label>
   <div class="row"><button class="btn alt" id="bText" style="flex:1">Add text</button></div>
   <div><p class="lab">Layers</p><div class="ly" id="layers"></div></div>
   <div id="props" hidden style="display:grid;gap:10px">
@@ -300,6 +300,8 @@ input[type=range]{width:100%;accent-color:#ecebe7}
         <select id="xScope" aria-label="Which sheets"><option value="one">This sheet</option><option value="all">All sheets</option></select>
         <button class="btn alt" id="ePng">Export</button></div>
       <p class="hint" id="xHint" style="margin:6px 0 0"></p>
+      <div class="xbar"><span class="lab" style="margin:0">Import PDF</span><button class="btn alt" id="iPdf">Open a PDF sheet</button><label class="ck" style="margin:0"><input type="checkbox" id="iSplit" checked>Split into separate prints</label><input type="file" id="iPdfF" accept="application/pdf,.pdf" hidden></div>
+      <p class="hint" style="margin:6px 0 0">Brings a ready gang sheet or artwork PDF into this tab. Each logo becomes a print you can move, rotate, copy, remove or edit.</p>
       <p id="dlMsg" style="font-size:14px;color:var(--mut);margin:.6em 0 0"></p>
       <div id="jl" style="margin-top:12px"></div>
       <div class="row" id="jBtns" style="margin-top:10px"><button class="btn alt" id="bFill">Fill empty space with current design</button><button class="btn alt" id="bClr">Clear this sheet</button></div>
@@ -601,8 +603,8 @@ function textCanvas(L,fs){fs=Math.round(fs||360);const c=document.createElement(
  const s=L.txt||' ',m=x.measureText(s),asc=m.actualBoundingBoxAscent||fs*.8,des=m.actualBoundingBoxDescent||fs*.2,lf=m.actualBoundingBoxLeft||0,rt=m.actualBoundingBoxRight||m.width;
  c.width=Math.max(4,Math.ceil(lf+rt)+2*pd);c.height=Math.max(4,Math.ceil(asc+des)+2*pd);x.font=f;x.fillStyle=L.col;x.fillText(s,pd+lf,pd+asc);return c}
 function fitNew(L,f){const A=area(),asp=L.src.width/L.src.height;L.w=Math.min(A.w*f,A.h*f*asp);L.x=A.w/2;L.y=A.h/2}
-function addImg(src,name){if(name!=='Sample logo')logEv('design',`Uploaded ${name}`,'design');const sc=Math.min(1,3000/Math.max(src.width,src.height)),c=document.createElement('canvas');c.width=Math.round(src.width*sc);c.height=Math.round(src.height*sc);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
- const L={id:++lid,t:'img',name,raw:c,rot:0,bg:bgDef(),aim:null,man:null};compose(L);fitNew(L,.8);LY.push(L);SEL=L;update();
+function addImg(src,name,opt){opt=opt||{};if(name!=='Sample logo')logEv('design',`Uploaded ${name}`,'design');const sc=Math.min(1,(opt.max||3000)/Math.max(src.width,src.height)),c=document.createElement('canvas');c.width=Math.round(src.width*sc);c.height=Math.round(src.height*sc);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+ const L={id:++lid,t:'img',name,raw:c,rot:0,bg:bgDef(),aim:null,man:null};compose(L);fitNew(L,.8);if(opt.w){const A0=area(),fw=L.w;L.w=opt.w;if(L.w>A0.w+1e-3||lh(L)>A0.h+1e-3){L.w=fw;fitNew(L,1)}}LY.push(L);SEL=L;update();if(opt.quiet)return;
  const d=Math.round(dpiOf(L));if(d<150&&name!=='Sample logo'){const sw=L.src.width/200*2.54;alarm(`${name} is only ${L.src.width} × ${L.src.height} px. At ${f1(L.w)} cm wide it prints at ${d} DPI and will look blurry or pixelated. It stays sharp up to about ${f1(sw)} cm wide. For bigger prints, ask the client for a larger file or a vector logo (AI, PDF, SVG, EPS).`,`Resize to ${f1(sw)} cm`,'Keep this size',()=>{L.w=sw;update()})}}
 function addText(){const L={id:++lid,t:'txt',name:'Text',txt:'Your text',font:'Archivo',wt:700,col:lum(ST.col)<.45?'#ffffff':'#111111',rot:0};L.src=textCanvas(L);fitNew(L,.6);LY.push(L);SEL=L;update()}
 function refit(){if(!LY.length)return;const A=area();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const L of LY){const b=bbox(L);x0=Math.min(x0,b.x0);y0=Math.min(y0,b.y0);x1=Math.max(x1,b.x1);y1=Math.max(y1,b.y1)}
@@ -956,7 +958,7 @@ document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)ret
 $('aUp').onclick=()=>{const i=LY.indexOf(SEL);if(i>=0&&i<LY.length-1){LY.splice(i,1);LY.splice(i+1,0,SEL);update()}};
 $('aDn').onclick=()=>{const i=LY.indexOf(SEL);if(i>0){LY.splice(i,1);LY.splice(i-1,0,SEL);update()}};
 $('bText').onclick=addText;
-function loadFiles(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{addImg(im,f.name);URL.revokeObjectURL(u)};im.onerror=()=>{$('addMsg').textContent=`Could not read ${f.name}. Use PNG or JPG.`};im.src=u}}
+function loadFiles(fs){for(const f of fs){if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){importPdfDesign(f);continue}if(!f.type.startsWith('image/'))continue;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{addImg(im,f.name);URL.revokeObjectURL(u)};im.onerror=()=>{$('addMsg').textContent=`Could not read ${f.name}. Use PNG or JPG.`};im.src=u}}
 $('file').onchange=e=>{loadFiles(e.target.files);e.target.value=''};
 const dr=$('drop');dr.ondragover=e=>{e.preventDefault();dr.classList.add('on')};dr.ondragleave=()=>dr.classList.remove('on');dr.ondrop=e=>{e.preventDefault();dr.classList.remove('on');loadFiles(e.dataTransfer.files)};
 new ResizeObserver(()=>update()).observe($('edBox'));
@@ -1118,7 +1120,7 @@ async function sheetPdf(bins,Pf){const pdf=PDF(),cat=pdf.id(),pages=pdf.id(),inf
    if(Pf.marks){const x0=X,x1=X+p.w*PT,y0=Hp-Y,y1=Hp-Y-p.h*PT,a=.05*PT,l=.22*PT;c+='q 0.6 G 0.5 w ';for(const[px,py,sx,sy]of[[x0,y0,-1,1],[x1,y0,1,1],[x0,y1,-1,-1],[x1,y1,1,-1]])c+=`${n3(px+sx*a)} ${n3(py)} m ${n3(px+sx*l)} ${n3(py)} l ${n3(px)} ${n3(py+sy*a)} m ${n3(px)} ${n3(py+sy*l)} l `;c+='S Q\n'}
    if(Pf.labels&&p.e.label&&p.w>1){const lc=labelCanvas(p.e.label,.2,CM),lid2=await addImg('L:'+p.e.label,lc);used.add(lid2);const lw=Math.min(lc.width/CM,p.w-.3)*PT,lhh=lw*lc.height/lc.width;c+=`q ${n3(lw)} 0 0 ${n3(lhh)} ${n3(X+.25*PT)} ${n3(Hp-Y-p.h*PT-.1*PT-lhh)} cm /I${lid2} Do Q\n`}}
   const cid=pdf.id(),pid=pdf.id();pdf.put(cid,'',new TextEncoder().encode(c));
-  pdf.put(pid,`<</Type/Page/Parent ${pages} 0 R/MediaBox[0 0 ${n3(Wp)} ${n3(Hp)}]/TrimBox[0 0 ${n3(Wp)} ${n3(Hp)}]/Resources<</XObject<<${[...used].map(i=>`/I${i} ${i} 0 R`).join('')}>>>>/Contents ${cid} 0 R>>`);kids.push(pid)}
+  pdf.put(pid,`<</Type/Page/Parent ${pages} 0 R/MediaBox[0 0 ${n3(Wp)} ${n3(Hp)}]/TrimBox[0 0 ${n3(Wp)} ${n3(Hp)}]/Group<</S/Transparency/CS/DeviceRGB/I true/K false>>/Resources<</XObject<<${[...used].map(i=>`/I${i} ${i} 0 R`).join('')}>>>>/Contents ${cid} 0 R>>`);kids.push(pid)}
  pdf.put(pages,`<</Type/Pages/Kids[${kids.map(i=>i+' 0 R').join(' ')}]/Count ${kids.length}>>`);pdf.put(cat,`<</Type/Catalog/Pages ${pages} 0 R>>`);
  pdf.put(info,`<</Title(KOVA ${MT[Pf.m].n} print file)/Subject(Exact size. Print at 100 percent. Do not scale or re-nest.)/Creator(KOVA Print Studio)>>`);return pdf.done(cat,info)}
 async function rasterPdf(canvases){const pdf=PDF(),cat=pdf.id(),pages=pdf.id(),info=pdf.id(),kids=[];
@@ -1264,6 +1266,51 @@ $('wst').onclick=e=>{const b=e.target.closest('button');if(b)showWS(b.dataset.ws
 new ResizeObserver(()=>drawMock()).observe($('mkBox'));
 syncPanels();
 $('ppr').onclick=e=>{const b=e.target.closest('button');if(!b)return;CFG.paper=b.dataset.p;try{localStorage.setItem('kps-cfg2',JSON.stringify(CFG))}catch(_){}SHI.sub=0;drawJobs();update();toast(`Sublimation paper set to ${b.dataset.p}. Print areas and sheets now fit ${b.dataset.p}.`)};
+/* ===== PDF import (pdf.js) ===== */
+let PDFJS=null,PJW=null;const PJB='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+async function pdfjs(){if(PDFJS)return PDFJS;const em=document.getElementById('pdfjs-lib'),dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0)));let lib,wk=null;
+ if(em){lib=await import(URL.createObjectURL(new Blob([dec(em.textContent)],{type:'text/javascript'})));wk=dec(document.getElementById('pdfjs-worker').textContent)}else lib=await import(PJB+'pdf.min.mjs');
+ try{if(!wk)wk=await(await fetch(PJB+'pdf.worker.min.mjs')).text();const wu=URL.createObjectURL(new Blob([wk],{type:'text/javascript'}));PJW=wu;lib.GlobalWorkerOptions.workerSrc=wu;if(location.protocol==='file:'||!window.Worker)globalThis.pdfjsWorker=await import(wu);else lib.GlobalWorkerOptions.workerPort=new Worker(wu,{type:'module'})}catch(e){lib.GlobalWorkerOptions.workerSrc=PJB+'pdf.worker.min.mjs'}
+ return PDFJS=lib}
+async function openPdf(f){const lib=await pdfjs(),data=new Uint8Array(await f.arrayBuffer()),go=()=>lib.getDocument({data:data.slice(),isEvalSupported:false});const t=go();
+ try{return await Promise.race([t.promise,new Promise((_,rj)=>setTimeout(()=>rj(new Error('slow')),12000))])}catch(e){if(e.message!=='slow'||!PJW||globalThis.pdfjsWorker)throw e;try{t.destroy()}catch(_){}
+  globalThis.pdfjsWorker=await import(PJW);lib.GlobalWorkerOptions.workerPort=null;return await go().promise}}
+const pgCm=pg=>{const v=pg.getViewport({scale:1});return[v.width/72*2.54,v.height/72*2.54]};
+async function pdfRegion(pg,dpi,x,y,w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w/2.54*dpi));c.height=Math.max(1,Math.round(h/2.54*dpi));const vp=pg.getViewport({scale:dpi/72});
+ await pg.render({canvasContext:c.getContext('2d',{willReadFrequently:true}),viewport:vp,transform:[1,0,0,1,-x/2.54*dpi,-y/2.54*dpi],background:'rgba(0,0,0,0)'}).promise;return c}
+function whiteBg(c){const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height;let n=0,w=0;const chk=i=>{n++;if(d[i+3]>200&&d[i]>238&&d[i+1]>238&&d[i+2]>238)w++};
+ for(let i=0;i<W;i+=Math.max(1,W>>6)){chk(i*4);chk(((H-1)*W+i)*4)}for(let j=0;j<H;j+=Math.max(1,H>>6)){chk(j*W*4);chk((j*W+W-1)*4)}return w/n>.85}
+function floodWhite(c){const x=c.getContext('2d'),im=x.getImageData(0,0,c.width,c.height),d=im.data,W=c.width,H=c.height,seen=new Uint8Array(W*H),q=new Int32Array(W*H);let qh=0,qt=0;
+ const ok=p=>{const i=p*4;return d[i+3]<8||(d[i]>236&&d[i+1]>236&&d[i+2]>236)};const push=p=>{if(!seen[p]&&ok(p)){seen[p]=1;q[qt++]=p}};
+ for(let i=0;i<W;i++){push(i);push((H-1)*W+i)}for(let j=0;j<H;j++){push(j*W);push(j*W+W-1)}
+ while(qh<qt){const p=q[qh++];d[p*4+3]=0;const px=p%W;if(px>0)push(p-1);if(px<W-1)push(p+1);if(p>=W)push(p-W);if(p<W*(H-1))push(p+W)}x.putImageData(im,0,0)}
+function cropAlpha(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height;let x0=W,y0=H,x1=-1,y1=-1;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(d[(j*W+i)*4+3]>8){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+ if(x1<0)return null;const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return{c:o,x0,y0}}
+function findObjects(c,gap){const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data,m=new Uint8Array(W*H);for(let i=0;i<W*H;i++)m[i]=d[i*4+3]>16?1:0;
+ const dl=new Uint8Array(W*H);for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(m[j*W+i])for(let b=Math.max(0,j-gap);b<=Math.min(H-1,j+gap);b++)for(let a=Math.max(0,i-gap);a<=Math.min(W-1,i+gap);a++)dl[b*W+a]=1;
+ const lab=new Int32Array(W*H),q=new Int32Array(W*H),box=[];let n=0;for(let s=0;s<W*H;s++){if(!dl[s]||lab[s])continue;n++;let qh=0,qt=0;q[qt++]=s;lab[s]=n;const bx=[W,H,-1,-1,0];
+  while(qh<qt){const p=q[qh++],px=p%W,py=(p/W)|0;if(m[p]){if(px<bx[0])bx[0]=px;if(py<bx[1])bx[1]=py;if(px>bx[2])bx[2]=px;if(py>bx[3])bx[3]=py;bx[4]++}
+   const nb=[px>0?p-1:-1,px<W-1?p+1:-1,py>0?p-W:-1,py<H-1?p+W:-1];for(const t of nb)if(t>=0&&dl[t]&&!lab[t]){lab[t]=n;q[qt++]=t}}
+  if(bx[4]>=3)box.push(bx);if(box.length>400)break}
+ return box}
+async function importPdfDesign(f){try{toast(`Reading ${f.name}...`);const doc=await openPdf(f),n=Math.min(doc.numPages,12);let made=0;
+  for(let i=1;i<=n;i++){const pg=await doc.getPage(i),[wc,hc]=pgCm(pg);let dpi=600;while(wc*hc/6.4516*dpi*dpi>3e7&&dpi>150)dpi-=50;const c=await pdfRegion(pg,dpi,0,0,wc,hc);if(whiteBg(c))floodWhite(c);const cr=cropAlpha(c);if(!cr)continue;
+   addImg(cr.c,`${f.name.replace(/\.pdf$/i,'')}${n>1?' page '+i:''}`,{max:8000,w:cr.c.width/dpi*2.54,quiet:1});made++}
+  toast(made?`Added ${made} layer${made>1?'s':''} from ${f.name} at real size${doc.numPages>12?' (first 12 pages)':''}.`:'This PDF looks empty.',made?'':'mid')}catch(e){console.warn(e);toast('Could not read this PDF. It may be password protected or damaged.','mid')}}
+async function importPdfSheet(f){const m=ST.jt,Pf=prof(m),split=$('iSplit').checked,UW=Pf.W-2*Pf.M,UH=Pf.H-2*Pf.M;let made=0,auto=0,base=(BINS[m]||[]).length,pages=0;
+ try{$('dlMsg').textContent=`Reading ${f.name}...`;const doc=await openPdf(f);pages=Math.min(doc.numPages,30);const O=LAY(m),nm=f.name.replace(/\.pdf$/i,'');
+  for(let i=1;i<=pages;i++){const pg=await doc.getPage(i),[wc,hc]=pgCm(pg),low=await pdfRegion(pg,36,0,0,wc,hc),wb=whiteBg(low);if(wb)floodWhite(low);
+   const boxes=split?findObjects(low,4).map(b=>[b[0]/36*2.54-.06,b[1]/36*2.54-.06,(b[2]-b[0]+1)/36*2.54+.12,(b[3]-b[1]+1)/36*2.54+.12]):[[0,0,wc,hc]];
+   for(const[bx,by,bw,bh]of boxes){$('dlMsg').textContent=`Importing page ${i} of ${pages}, print ${made+1}...`;let dpi=600;while(bw*bh/6.4516*dpi*dpi>2.5e7&&dpi>150)dpi-=50;
+    const x=Math.max(0,bx),y=Math.max(0,by),c=await pdfRegion(pg,dpi,x,y,Math.min(bw,wc-x),Math.min(bh,hc-y));if(wb)floodWhite(c);const cr=cropAlpha(c);if(!cr)continue;
+    const w=cr.c.width/dpi*2.54,h=cr.c.height/dpi*2.54,X=x+cr.x0/dpi*2.54,Y=y+cr.y0/dpi*2.54,blob=await new Promise(r=>cr.c.toBlob(r,'image/png')),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const e={id,m,name:`${nm}${pages>1?' p'+i:''}${split?' #'+(made+1):''}`,det:`From PDF ${f.name}, page ${i}, ${f1(w)} × ${f1(h)} cm`,item:'custom',fit:'',size:'',w:+w.toFixed(3),h:+h.toFixed(3),qty:1,label:'',blob,ly:null,st:null};
+    IMG.set(id,await createImageBitmap(cr.c));J.push(e);made++;const ox=+(X-Pf.M).toFixed(2),oy=+(Y-Pf.M).toFixed(2);if(ox>=0&&oy>=0&&ox+w<=UW+1e-6&&oy+h<=UH+1e-6)O[id+'#0']={s:base+i-1,x:ox,y:oy,r:false};else auto++}}
+  saveJ();saveST();SHI[m]=base;drawJobs();if(window.__biz)renderQuote();logEv('job',`Imported ${made} prints from ${f.name}`,'sheets');
+  $('dlMsg').textContent=`Imported ${made} print${made===1?'':'s'} from ${pages} page${pages>1?'s':''}.${auto?` ${auto} did not fit the ${MT[m].n} sheet where they were, so they were placed automatically.`:''}`;
+  toast(`Imported ${made} print${made===1?'':'s'} from ${f.name}. Click any print to move, rotate, copy or remove it.`)}
+ catch(e){console.warn(e);$('dlMsg').textContent='Could not read this PDF. It may be password protected or damaged.'}}
+$('iPdf').onclick=()=>$('iPdfF').click();$('iPdfF').onchange=e=>{const f=e.target.files[0];if(f)importPdfSheet(f);e.target.value=''};
 /* ===== toast ===== */
 const SITE=location.protocol==='file:'?'https://print.kovagency.com':'';
 let toT=0;function toast(t,kind,label,fn){const el=$('toast');$('toastT').textContent=t;el.className='toast'+(kind?' '+kind:'');const a=$('toastA');a.hidden=!label;if(label){a.textContent=label;a.onclick=()=>{el.hidden=true;fn()}}el.hidden=false;clearTimeout(toT);toT=setTimeout(()=>{el.hidden=true},label?6000:3800)}
