@@ -288,7 +288,7 @@ input[type=range]{width:100%;accent-color:#ecebe7}
       <div class="row" id="nav" style="align-items:center;color:#e8eaee"><button class="ic" id="prev" aria-label="Previous sheet" style="width:44px">‹</button><span id="navT" style="font-weight:600"></span><button class="ic" id="next" aria-label="Next sheet" style="width:44px">›</button></div>
     </div>
     <div>
-      <div style="margin-bottom:16px"><p class="lab">Sheet size</p><div class="chips" id="sz"></div><label class="ck" style="margin-top:10px"><input type="checkbox" id="cutC"><span id="cutL">Cut marks and names</span> <span class="hint" style="margin-left:4px">(only if you cut the prints apart)</span></label><label class="ck" style="margin-top:6px"><input type="checkbox" id="mirC">Mirror the print file <span class="hint" id="mirH" style="margin-left:4px"></span></label></div>
+      <div style="margin-bottom:16px"><p class="lab">Sheet size</p><div class="chips" id="sz"></div><label class="ck" style="margin-top:10px"><input type="checkbox" id="cutC"><span id="cutL">Cut marks and names</span> <span class="hint" style="margin-left:4px">(only if you cut the prints apart)</span></label><label class="ck" style="margin-top:6px"><input type="checkbox" id="frC">Keep the full sheet size in CorelDRAW <span class="hint" style="margin-left:4px">(invisible frame, prints nothing)</span></label><label class="ck" style="margin-top:6px"><input type="checkbox" id="pdfSep">One PDF file per sheet <span class="hint" style="margin-left:4px">(zip)</span></label><label class="ck" style="margin-top:6px"><input type="checkbox" id="mirC">Mirror the print file <span class="hint" id="mirH" style="margin-left:4px"></span></label></div>
       <div class="big" id="jStat"></div>
       <p id="jSub" style="margin:.4em 0 0;color:var(--mut)"></p>
       <div class="row" style="margin-top:14px">
@@ -989,10 +989,10 @@ function pack(list,Pf){const UW=Pf.W-2*Pf.M,UH=Pf.H-2*Pf.M;let bins=[],skip=0;co
  bins.skip=skip;return bins}
 function labelCanvas(t,hcm,k){const c=document.createElement('canvas'),x=c.getContext('2d'),f=`600 ${Math.round(hcm*k)}px "Inter Tight",sans-serif`;x.font=f;c.width=Math.max(2,Math.ceil(x.measureText(t).width)+4);c.height=Math.ceil(hcm*k*1.3);x.font=f;x.fillStyle='#666';x.textBaseline='top';x.fillText(t,2,0);return c}
 function composeSheet(b,Pf,k,white){const c=document.createElement('canvas');c.width=Math.round(Pf.W*k);c.height=Math.round(b.len*k);const x=c.getContext('2d');if(white){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
- x.imageSmoothingQuality='high';drawSheet(x,b,Pf,k);
+ x.imageSmoothingQuality='high';drawSheet(x,b,Pf,k,XSRC);
  return c}
-function drawSheet(x,b,Pf,k){
- for(const p of b.pl){const X=b.ox+p.x,Y=Pf.M+p.y,im=IMG.get(p.e.id);x.save();if(p.rot){x.translate((X+p.w)*k,Y*k);x.rotate(Math.PI/2)}else x.translate(X*k,Y*k);
+function drawSheet(x,b,Pf,k,src){
+ for(const p of b.pl){const X=b.ox+p.x,Y=Pf.M+p.y,im=(src&&src.get(p.e.id))||IMG.get(p.e.id);x.save();if(p.rot){x.translate((X+p.w)*k,Y*k);x.rotate(Math.PI/2)}else x.translate(X*k,Y*k);
   if(Pf.mirror){x.translate(p.e.w*k,0);x.scale(-1,1)}if(im)x.drawImage(im,0,0,p.e.w*k,p.e.h*k);x.restore();
   if(Pf.marks){x.strokeStyle='#999';x.lineWidth=Math.max(1,.02*k);x.beginPath();for(const[px,py,sx,sy]of[[X,Y,-1,-1],[X+p.w,Y,1,-1],[X,Y+p.h,-1,1],[X+p.w,Y+p.h,1,1]]){x.moveTo((px+sx*.05)*k,py*k);x.lineTo((px+sx*.22)*k,py*k);x.moveTo(px*k,(py+sy*.05)*k);x.lineTo(px*k,(py+sy*.22)*k)}x.stroke()}
   if(Pf.labels&&p.e.label&&p.w>1){const lc=labelCanvas(p.e.label,.2,k),lw=Math.min(lc.width,(p.w-.3)*k);x.drawImage(lc,(X+.25)*k,(Y+p.h+.1)*k,lw,lc.height*lw/lc.width)}}}
@@ -1022,7 +1022,7 @@ function drawJobs(){setTimeout(syncX,0);for(const e of J)if(!IMG.has(e.id)&&e.bl
  if(!bins.length){$('jStat').textContent=`${MT[m].n}: empty`;$('jSub').textContent=`${sname} sheets${Pf.mirror?', mirrored for transfer':''}.`}
  else{$('jStat').textContent=`${n} print${n>1?'s':''} on ${bins.length} sheet${bins.length>1?'s':''}`;
   $('jSub').textContent=`${sname}${Pf.film?' film':''}, ${pct}% used.${Pf.mirror?' Mirrored for transfer.':''}${Pf.trim&&Pf.film?` Last sheet cut to ${f1(bins[bins.length-1].len)} cm.`:''}${pr?` Estimated cost ${Math.round(pr*bins.length)} EGP.`:''}${bins.skip?` ${bins.skip} too big for this sheet and left out.`:''}`}
- const opts=m==='sub'?[['A4','A4'],['A3','A3']]:(m==='uv'?[[30,100],[60,100]]:[[60,100]]).map(([a,b])=>[`${a}x${b}`,`${a} × ${b} cm`]),cur=m==='sub'?CFG.paper:`${+CFG[m].W}x${+CFG[m].H}`;
+ const opts=m==='sub'?[['A4','A4'],['A3','A3']]:(m==='uv'?[[30,100],[60,100]]:[[60,100],[30,100]]).map(([a,b])=>[`${a}x${b}`,`${a} × ${b} cm`]),cur=m==='sub'?CFG.paper:`${+CFG[m].W}x${+CFG[m].H}`;
  $('sz').innerHTML=opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v===cur}">${t}</button>`).join('')+(opts.some(o=>o[0]===cur)?'':`<button data-v="${cur}" aria-pressed="true">${cur.replace('x',' × ')} cm</button>`)+'<button data-v="custom">Custom</button>';
  $('jl').innerHTML=list.map(e=>{if(!URLS.has(e.id))URLS.set(e.id,URL.createObjectURL(e.blob));return`<div class="qr" data-id="${esc(e.id)}"><img src="${URLS.get(e.id)}" alt=""><div><b>${esc(e.name)}</b><small>${esc(e.det)}, ${f1(e.w)} × ${f1(e.h)} cm${e.label?', '+esc(e.label):''}</small></div><div class="qty"><button data-a="-" aria-label="One less">−</button><input type="number" class="qn" value="${e.qty}" min="0" max="9999" aria-label="Quantity"><button data-a="+" aria-label="One more">+</button><button data-a="x" aria-label="Remove">×</button></div></div>`}).join('')}
 $('sz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v,m=ST.jt;if(v==='custom'){$('bSet').click();return}
@@ -1060,6 +1060,7 @@ async function fillSheet(){const e=await makeJob(1,$('al').value.trim());if(!e)r
  if(!one(1).length){J=J.filter(q=>q!==e);IMG.delete(e.id);$('addMsg').textContent='This design is bigger than the sheet.';return}
  let lo=1,hi=2;while(one(hi).length===1&&hi<4000){lo=hi;hi*=2}while(hi-lo>1){const md=(lo+hi)>>1;if(one(md).length===1)lo=md;else hi=md}
  e.qty=lo;ST.jt=e.m;SHI[e.m]=0;saveJ();drawJobs();$('addMsg').textContent=`Added ${lo} copies of ${f1(e.w)} × ${f1(e.h)} cm, one full ${e.m==='sub'?CFG.paper:prof(e.m).W+' × '+prof(e.m).H+' cm'} sheet.`}
+$('frC').checked=CFG.frame!==false;$('frC').onchange=e=>{CFG.frame=e.target.checked;try{localStorage.setItem('kps-cfg2',JSON.stringify(CFG))}catch(_){}};$('pdfSep').checked=!!CFG.pdfSep;$('pdfSep').onchange=e=>{CFG.pdfSep=e.target.checked;try{localStorage.setItem('kps-cfg2',JSON.stringify(CFG))}catch(_){}};
 $('cutC').onchange=e=>{if(ST.jt==='sub')CFG.marks=e.target.checked;else CFG.filmL=e.target.checked;try{localStorage.setItem('kps-cfg2',JSON.stringify(CFG))}catch(_){}drawJobs()};
 $('mirC').onchange=e=>{ST.mir=Object.assign({sub:true,dtf:false,uv:false},ST.mir||{});ST.mir[ST.jt]=e.target.checked;try{localStorage.setItem('kps-st',JSON.stringify(ST))}catch(_){}drawJobs()};
 $('jtabs').onclick=e=>{const b=e.target.closest('button');if(b){ST.jt=b.dataset.v;drawJobs();update()}};
@@ -1127,8 +1128,9 @@ async function sheetPdf(bins,Pf){const pdf=PDF(),cat=pdf.id(),pages=pdf.id(),inf
    c+=`q ${m.map(n3).join(' ')} cm /I${id} Do Q\n`;
    if(Pf.marks){const x0=X,x1=X+p.w*PT,y0=Hp-Y,y1=Hp-Y-p.h*PT,a=.05*PT,l=.22*PT;c+='q 0.6 G 0.5 w ';for(const[px,py,sx,sy]of[[x0,y0,-1,1],[x1,y0,1,1],[x0,y1,-1,-1],[x1,y1,1,-1]])c+=`${n3(px+sx*a)} ${n3(py)} m ${n3(px+sx*l)} ${n3(py)} l ${n3(px)} ${n3(py+sy*a)} m ${n3(px)} ${n3(py+sy*l)} l `;c+='S Q\n'}
    if(Pf.labels&&p.e.label&&p.w>1){const lc=labelCanvas(p.e.label,.2,CM),lid2=await addImg('L:'+p.e.label,lc);used.add(lid2);const lw=Math.min(lc.width/CM,p.w-.3)*PT,lhh=lw*lc.height/lc.width;c+=`q ${n3(lw)} 0 0 ${n3(lhh)} ${n3(X+.25*PT)} ${n3(Hp-Y-p.h*PT-.1*PT-lhh)} cm /I${lid2} Do Q\n`}}
+  if(CFG.frame!==false)c=`q /GSf gs 1 1 1 rg 0 0 ${n3(Wp)} ${n3(Hp)} re f Q\n`+c;
   const cid=pdf.id(),pid=pdf.id();pdf.put(cid,'',new TextEncoder().encode(c));
-  pdf.put(pid,`<</Type/Page/Parent ${pages} 0 R/MediaBox[0 0 ${n3(Wp)} ${n3(Hp)}]/TrimBox[0 0 ${n3(Wp)} ${n3(Hp)}]/Group<</S/Transparency/CS/DeviceRGB/I true/K false>>/Resources<</XObject<<${[...used].map(i=>`/I${i} ${i} 0 R`).join('')}>>>>/Contents ${cid} 0 R>>`);kids.push(pid)}
+  pdf.put(pid,`<</Type/Page/Parent ${pages} 0 R/MediaBox[0 0 ${n3(Wp)} ${n3(Hp)}]/TrimBox[0 0 ${n3(Wp)} ${n3(Hp)}]/Group<</S/Transparency/CS/DeviceRGB/I true/K false>>/Resources<</ExtGState<</GSf<</Type/ExtGState/ca 0/CA 0>>>>/XObject<<${[...used].map(i=>`/I${i} ${i} 0 R`).join('')}>>>>/Contents ${cid} 0 R>>`);kids.push(pid)}
  pdf.put(pages,`<</Type/Pages/Kids[${kids.map(i=>i+' 0 R').join(' ')}]/Count ${kids.length}>>`);pdf.put(cat,`<</Type/Catalog/Pages ${pages} 0 R>>`);
  pdf.put(info,`<</Title(KOVA ${MT[Pf.m].n} print file)/Subject(Exact size. Print at 100 percent. Do not scale or re-nest.)/Creator(KOVA Print Studio)>>`);return pdf.done(cat,info)}
 async function rasterPdf(canvases){const pdf=PDF(),cat=pdf.id(),pages=pdf.id(),info=pdf.id(),kids=[];
@@ -1163,14 +1165,16 @@ async function save(fn,blob){logEv('file',`Downloaded ${fn}`,ST.ws||'design');co
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}const f=b=>{let c=0xFFFFFFFF;for(let i=0,n=b.length;i<n;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};f.up=(c,b)=>{c=c^0xFFFFFFFF;for(let i=0,n=b.length;i<n;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};return f})();
 function phys(u,dpi){const ch=new Uint8Array(21),dv=new DataView(ch.buffer),ppm=Math.round(dpi/.0254);dv.setUint32(0,9);ch.set([112,72,89,115],4);dv.setUint32(8,ppm);dv.setUint32(12,ppm);ch[16]=1;dv.setUint32(17,CRC(ch.subarray(4,17)));const o=new Uint8Array(u.length+21);o.set(u.subarray(0,33));o.set(ch,33);o.set(u.subarray(33),54);return o}
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`};
-$('ePdf').onclick=async()=>{const m=ST.jt,bins=BINS[m];if(!bins.length)return;$('dlMsg').textContent='Building the print file...';try{const b=await sheetPdf(bins,prof(m));await save(`KOVA-${m}-print-${stamp()}.pdf`,b)}catch(e){$('dlMsg').textContent='Could not build the PDF in this browser. Try Chrome or Edge.'}};
+$('ePdf').onclick=async()=>{const m=ST.jt,bins=BINS[m];if(!bins.length)return;$('dlMsg').textContent='Building the print file...';try{const Pf=prof(m),nm=b=>`${f1(Pf.W)}x${f1(b.len)}cm`.replace(/\.0/g,'');if(CFG.pdfSep&&bins.length>1){const files=[];for(let i=0;i<bins.length;i++){$('dlMsg').textContent=`Building sheet ${i+1} of ${bins.length}...`;files.push({name:`KOVA-${m}-sheet${i+1}-${nm(bins[i])}.pdf`,blob:await sheetPdf([bins[i]],Pf)})}await save(`KOVA-${m}-sheets-${stamp()}.zip`,await zipStore(files))}else{const b=await sheetPdf(bins,Pf);await save(`KOVA-${m}-${bins.length>1?bins.length+'-sheets-':''}${nm(bins[0])}-${stamp()}.pdf`,b)}}catch(e){$('dlMsg').textContent='Could not build the PDF in this browser. Try Chrome or Edge.'}};
 $('eTk').onclick=async()=>{const m=ST.jt;if(!BINS[m].length)return;const b=await rasterPdf(ticketPages(m));await save(`KOVA-${m}-ticket-${stamp()}.pdf`,b)};
 /* ===== high quality image export: PNG / TIFF with transparency and DPI, JPG ===== */
 const XHINT={png:'Lossless, keeps transparency. Best for DTF and UV DTF RIP software and Photoshop.',tif:'Lossless, keeps transparency, compressed. For RIP software that asks for TIFF.',jpg:'White background, highest quality. Only for sublimation paper.'};
 function syncX(){const f=$('xFmt').value;$('xHint').textContent=XHINT[f]+' Opens in Photoshop at the exact print size.';$('xScope').hidden=!(BINS[ST.jt]&&BINS[ST.jt].length>1);if(ST.jt!=='sub'&&f==='jpg')$('xHint').textContent='JPG has no transparency, so the film would print a white box. Use PNG or TIFF for DTF and UV DTF.'}
 $('xFmt').onchange=()=>{ST.xf=$('xFmt').value;saveST();syncX()};$('xDpi').onchange=()=>{ST.xd=$('xDpi').value;saveST()};
 $('xFmt').value=ST.xf||'png';$('xDpi').value=ST.xd||'300';
-function stripRows(b,Pf,k,W,y,h,white){const c=document.createElement('canvas');c.width=W;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});if(white){x.fillStyle='#fff';x.fillRect(0,0,W,h)}x.translate(0,-y);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';drawSheet(x,b,Pf,k);return x.getImageData(0,0,W,h).data}
+async function exportSrc(b){const m=new Map();for(const p of b.pl){const e=p.e;if(m.has(e.id)||!e.blob)continue;const u=URL.createObjectURL(e.blob),im=new Image();im.src=u;try{await im.decode();m.set(e.id,im)}catch(_){}setTimeout(()=>URL.revokeObjectURL(u),60000)}return m}
+let XSRC=null,XSEEN=false;
+function stripRows(b,Pf,k,W,y,h,white){const c=document.createElement('canvas');c.width=W;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});if(white){x.fillStyle='#fff';x.fillRect(0,0,W,h)}x.translate(0,-y);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';drawSheet(x,b,Pf,k,XSRC);const d=x.getImageData(0,0,W,h).data;if(!XSEEN)for(let i=3;i<d.length;i+=64)if(d[i]>0){XSEEN=true;break}return d}
 const u32=v=>{const a=new Uint8Array(4);new DataView(a.buffer).setUint32(0,v);return a};
 function pchunk(type,data){const b=new Uint8Array(12+data.length),dv=new DataView(b.buffer);dv.setUint32(0,data.length);for(let i=0;i<4;i++)b[4+i]=type.charCodeAt(i);b.set(data,8);dv.setUint32(8+data.length,CRC(b.subarray(4,8+data.length)));return b}
 async function encPNG(b,Pf,dpi,white,prog){const k=dpi/2.54,W=Math.round(Pf.W*k),H=Math.round(b.len*k),parts=[new Uint8Array([137,80,78,71,13,10,26,10])];
@@ -1199,14 +1203,15 @@ let XBUSY=false;
 $('ePng').onclick=async()=>{const m=ST.jt,Pf=prof(m),bins=BINS[m];if(!bins||!bins.length||XBUSY)return;const f=$('xFmt').value,dpi=+$('xDpi').value,all=$('xScope').value==='all'&&bins.length>1,list=all?bins.map((b,i)=>[b,i]):[[bins[SHI[m]],SHI[m]]];
  if(f==='jpg'&&m!=='sub'){toast('JPG has no transparency, so DTF film would print a white box. Use PNG or TIFF.','mid');return}
  XBUSY=true;const btn=$('ePng');btn.disabled=true;const files=[];let note='';
- try{for(const[b,i]of list){const base=`KOVA-${m}-sheet${i+1}-${f1(Pf.W)}x${f1(b.len)}cm`,pr=v=>{$('dlMsg').textContent=`Exporting ${list.length>1?`sheet ${i+1} of ${bins.length}, `:''}${Math.round(v*100)}%...`};
+ try{for(const[b,i]of list){$('dlMsg').textContent='Preparing the prints at full quality...';XSRC=await exportSrc(b);XSEEN=false;const base=`KOVA-${m}-sheet${i+1}-${f1(Pf.W)}x${f1(b.len)}cm`,pr=v=>{$('dlMsg').textContent=`Exporting ${list.length>1?`sheet ${i+1} of ${bins.length}, `:''}${Math.round(v*100)}%...`};
    if(f==='png')files.push({name:`${base}-${dpi}dpi.png`,blob:await encPNG(b,Pf,dpi,false,pr)});
    else if(f==='tif')files.push({name:`${base}-${dpi}dpi.tif`,blob:await encTIF(b,Pf,dpi,false,pr)});
-   else{pr(.3);const r=await encJPG(b,Pf,dpi);if(r.dpi!==dpi)note=` (${r.dpi} dpi, the most this browser can make in one JPG)`;files.push({name:`${base}-${r.dpi}dpi.jpg`,blob:r.blob})}}
+   else{pr(.3);const r=await encJPG(b,Pf,dpi);if(r.dpi!==dpi)note=` (${r.dpi} dpi, the most this browser can make in one JPG)`;files.push({name:`${base}-${r.dpi}dpi.jpg`,blob:r.blob});XSEEN=true}
+   if(!XSEEN&&b.pl.length)throw new Error('blank')}
   if(files.length===1)await save(files[0].name,files[0].blob);else{$('dlMsg').textContent='Packing the sheets into one zip...';await save(`KOVA-${m}-sheets-${dpi}dpi-${stamp()}.zip`,await zipStore(files))}
-  $('dlMsg').textContent=`Exported ${files.length} ${f.toUpperCase()} file${files.length>1?'s':''} at ${dpi} dpi${note}.`}
- catch(e){console.warn(e);$('dlMsg').textContent='Could not export at this size in this browser. Try 300 dpi, or use Chrome or Edge.'}
- finally{XBUSY=false;btn.disabled=false}};
+  {const b0=list[0][0],px=`${Math.round(Pf.W*dpi/2.54)} × ${Math.round(b0.len*dpi/2.54)} px`,mb=files.reduce((a,x)=>a+x.blob.size,0)/1048576;$('dlMsg').textContent=`Exported ${files.length} ${f.toUpperCase()} file${files.length>1?'s':''}: ${px} each (${f1(Pf.W)} × ${f1(b0.len)} cm at ${dpi} dpi), ${mb<1?Math.round(mb*1024)+' KB':mb.toFixed(1)+' MB'} in total${note}.`}}
+ catch(e){console.warn(e);$('dlMsg').textContent=e.message==='blank'?'The browser ran out of memory and the prints came out empty, so nothing was saved. Close other tabs, reload the page and export again, or use 300 dpi.':'Could not export at this size in this browser. Try 300 dpi, or use Chrome or Edge.'}
+ finally{XBUSY=false;XSRC=null;btn.disabled=false}};
 $('bMock').onclick=async()=>{const W=1400,H=1500,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),A=area(),it=item();
  const g=x.createRadialGradient(W/2,H*.4,50,W/2,H*.4,W*.8);g.addColorStop(0,'#1d1d1d');g.addColorStop(1,'#0a0a0a');x.fillStyle=g;x.fillRect(0,0,W,H);
  if(LOGO.complete&&LOGO.naturalWidth)x.drawImage(LOGO,60,50,150*LOGO.naturalWidth/LOGO.naturalHeight*.6,90);
