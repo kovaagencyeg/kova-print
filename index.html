@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>KOVA Print Studio</title>
 <meta name="claude:search" content="A print production studio for sublimation, DTF and UV DTF. Choose a print method and an item such as a T-shirt, hoodie, mug, tumbler or notebook, place a logo on a to-scale print area with centimetre rulers, preview it on the item, then export exact-size print files, gang sheets and a job ticket as PDF or PNG. Dark workshop look with CMYK accents.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22/%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23d6d6d6%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%238f8f8f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230a0a0a%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22%232a2a2a%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M21%2011v32M44%2011L24.5%2027L44%2043%22%20fill%3D%22none%22%20stroke%3D%22url%28%23g%29%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22square%22/%3E%3Ccircle%20cx%3D%2221.5%22%20cy%3D%2253%22%20r%3D%224%22%20fill%3D%22%2300a3e0%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2253%22%20r%3D%224%22%20fill%3D%22%23e5007e%22/%3E%3Ccircle%20cx%3D%2242.5%22%20cy%3D%2253%22%20r%3D%224%22%20fill%3D%22%23ffd400%22/%3E%3C/svg%3E%0A">
@@ -1712,5 +1712,18 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|clau
  table{font-size:12px}
 }
 </style>
+<style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:760px){
+ body{touch-action:manipulation}
+ input,select,textarea{font-size:16px!important}
+ button,a,label,select{-webkit-tap-highlight-color:rgba(255,255,255,.08)}
+ .top{padding-top:max(8px,env(safe-area-inset-top))}
+}
+</style>
+<script>
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+let _lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-_lt<320&&!e.target.closest('input,textarea,select'))e.preventDefault();_lt=n},{passive:false});
+</script>
 </body>
 </html>
