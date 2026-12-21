@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0a0a0a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&family=Gilda+Display&family=Inter+Tight:wght@300;400;500;600;700&family=Bebas+Neue&family=Cairo:wght@400;700&family=Pacifico&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800;900&family=Gilda+Display&family=Inter+Tight:wght@300;400;500;600;700;900&family=Bebas+Neue&family=Cairo:wght@300;400;500;700;900&family=Pacifico&family=Playfair+Display:wght@400;700;900&family=Montserrat:wght@300;400;500;700;900&family=Oswald:wght@300;400;500;700&family=Anton&family=Great+Vibes&family=Lobster&family=Caveat:wght@400;700&family=Tajawal:wght@300;400;500;700;900&family=Amiri:wght@400;700&family=Reem+Kufi:wght@400;500;700&family=Lalezar&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: KOVA house style, quiet and exact, a production tool dressed like the portfolio
    IDEA: the KOVA black ground with silver contour lines; the print area sits on it like a sheet on a press table
@@ -209,7 +209,20 @@ input[type=range]{width:100%;accent-color:#ecebe7}
   <div class="row"><button class="btn alt" id="bText" style="flex:1">Add text</button></div>
   <div><p class="lab">Layers</p><div class="ly" id="layers"></div></div>
   <div id="props" hidden style="display:grid;gap:10px">
-    <div class="dpi" id="dpiB"></div>
+  <div id="pTxt" class="txp">
+    <p class="lab" style="margin:0"><label for="tTxt">Text</label><span class="hint" style="text-transform:none;letter-spacing:0">Enter = new line</span></p>
+    <textarea id="tTxt" rows="2" maxlength="300" placeholder="Type your text" dir="auto"></textarea>
+    <div class="two"><div><p class="lab"><label for="tFont">Font</label></p><select id="tFont"><optgroup label="Clean"><option>Inter Tight</option><option>Montserrat</option><option>Archivo</option></optgroup><optgroup label="Bold and tall"><option>Bebas Neue</option><option>Oswald</option><option>Anton</option></optgroup><optgroup label="Elegant"><option>Playfair Display</option><option>Gilda Display</option></optgroup><optgroup label="Script and handwriting"><option>Great Vibes</option><option>Pacifico</option><option>Lobster</option><option>Caveat</option></optgroup><optgroup label="Arabic"><option value="Cairo">Cairo</option><option value="Tajawal">Tajawal</option><option value="Amiri">Amiri</option><option value="Reem Kufi">Reem Kufi</option><option value="Lalezar">Lalezar</option><option value="Aref Ruqaa">Aref Ruqaa</option></optgroup></select></div>
+    <div><p class="lab"><label for="tWt">Weight</label></p><select id="tWt"><option value="300">Light</option><option value="400">Regular</option><option value="500">Medium</option><option value="700">Bold</option><option value="900">Black</option></select></div></div>
+    <div class="row" style="flex-wrap:nowrap;gap:6px"><div class="seg" id="tAl" role="group" aria-label="Alignment" style="flex:1"><button data-a="left" style="flex:1" title="Align left">Left</button><button data-a="center" style="flex:1" title="Centre">Centre</button><button data-a="right" style="flex:1" title="Align right">Right</button></div><div class="seg" role="group" aria-label="Style"><button id="tIt" title="Italic" style="font-style:italic;font-family:serif;font-size:15px">I</button><button id="tUp" title="All capitals">AA</button></div></div>
+    <div><p class="lab">Colour</p><div class="row" style="flex-wrap:nowrap;align-items:center;gap:6px"><div id="tSw" class="sw"></div><input type="color" id="tCol" aria-label="Text colour" class="cpick"></div></div>
+    <div class="sl"><label for="tLs">Letter spacing</label><input type="range" id="tLs" min="-10" max="60" step="1"><output id="tLsV"></output></div>
+    <div class="sl" id="tLhW"><label for="tLh">Line spacing</label><input type="range" id="tLh" min="70" max="220" step="5"><output id="tLhV"></output></div>
+    <div class="sl"><label for="tSt">Outline</label><input type="range" id="tSt" min="0" max="15" step="1"><output id="tStV"></output><input type="color" id="tSc" aria-label="Outline colour" class="cpick sm"></div>
+    <div class="sl"><label for="tArc">Curve</label><input type="range" id="tArc" min="-360" max="360" step="5"><output id="tArcV"></output></div>
+    <p class="hint" style="margin:0">Set the text size with Height cm below. Curve bends one line into an arch (up) or a smile (down), good for round logos and mugs.</p>
+  </div>
+        <div class="dpi" id="dpiB"></div>
     <div class="two"><div><p class="lab"><label for="pw">Width cm</label></p><input type="number" id="pw" step="0.1" min="0.3"></div><div><p class="lab"><label for="ph">Height cm</label></p><input type="number" id="ph" step="0.1" min="0.3"></div></div>
     <div class="two"><div><p class="lab"><label for="px">From left cm</label></p><input type="number" id="px" step="0.1"></div><div><p class="lab"><label for="py">From top cm</label></p><input type="number" id="py" step="0.1"></div></div>
     <div><p class="lab"><label for="prN">Rotation (degrees)</label></p><div class="row" style="flex-wrap:nowrap;align-items:center"><input type="range" id="pr" min="-180" max="180" step="1" aria-label="Rotation slider" style="flex:1"><input type="number" id="prN" min="-360" max="360" step="0.5" style="width:96px;flex:none"></div></div>
@@ -228,11 +241,6 @@ input[type=range]{width:100%;accent-color:#ecebe7}
       <div id="bgOpts" style="display:grid;gap:8px"><div><p class="lab"><label for="bgTol">Strength</label><span id="bgTolT"></span></p><input type="range" id="bgTol" min="1" max="60" step="1"></div>
       <label class="ck"><input type="checkbox" id="bgIn">Also remove it inside letters and gaps</label></div>
       <p class="hint">Works best on logos with a plain background. Raise the strength if some background is left.</p>
-    </div>
-    <div id="pTxt" style="display:grid;gap:8px">
-      <input type="text" id="tTxt" aria-label="Text" maxlength="80">
-      <select id="tFont" aria-label="Font"><option>Inter Tight</option><option>Gilda Display</option><option>Archivo</option><option>Bebas Neue</option><option>Playfair Display</option><option>Pacifico</option><option value="Cairo">Cairo (Arabic)</option></select>
-      <div class="row" style="flex-wrap:nowrap"><select id="tWt" aria-label="Weight" style="flex:1"><option value="400">Regular</option><option value="700">Bold</option></select><input type="color" id="tCol" aria-label="Text colour" style="width:44px;height:44px;border:0;background:none;padding:0;flex:none"></div>
     </div>
   </div>
   <div id="bgBox" class="row" style="align-items:center"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="bg" style="width:20px;height:20px;accent-color:var(--acc)">Fill background</label><input type="color" id="bgc" aria-label="Background colour" style="width:40px;height:32px;border:0;background:none;padding:0"></div>
@@ -602,14 +610,40 @@ const rawPt=(L,p)=>{const l=loc(L,p);return{x:L.tx+(l.x/L.w+.5)*L.src.width,y:L.
 function paintMan(L,p){const w=L.raw.width,h=L.raw.height;if(!L.man)L.man=new Uint8Array(w*h);const q=rawPt(L,p),v=BR.m==='e'?1:2,r2=q.r*q.r;
  for(let y=Math.max(0,Math.floor(q.y-q.r));y<=Math.min(h-1,Math.ceil(q.y+q.r));y++)for(let x=Math.max(0,Math.floor(q.x-q.r));x<=Math.min(w-1,Math.ceil(q.x+q.r));x++)if((x-q.x)**2+(y-q.y)**2<=r2)L.man[y*w+x]=v}
 
-function textCanvas(L,fs){fs=Math.round(fs||360);const c=document.createElement('canvas'),x=c.getContext('2d'),f=`${L.wt} ${fs}px "${L.font}",sans-serif`,pd=Math.round(fs*.05);x.font=f;
- const s=L.txt||' ',m=x.measureText(s),asc=m.actualBoundingBoxAscent||fs*.8,des=m.actualBoundingBoxDescent||fs*.2,lf=m.actualBoundingBoxLeft||0,rt=m.actualBoundingBoxRight||m.width;
- c.width=Math.max(4,Math.ceil(lf+rt)+2*pd);c.height=Math.max(4,Math.ceil(asc+des)+2*pd);x.font=f;x.fillStyle=L.col;x.fillText(s,pd+lf,pd+asc);return c}
+const AR_RE=/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
+function textCanvas(L,fs){fs=Math.round(fs||360);let raw=String(L.txt==null?'':L.txt);if(L.up)raw=raw.toUpperCase();const arab=AR_RE.test(raw);
+ const ls=(L.ls||0)/100,lsp=(L.lsp||115)/100,sw=(L.st||0)/100,arc=arab?0:(L.arc||0),al=L.al||'center';
+ const font=f=>`${L.it?'italic ':''}${L.wt||400} ${f}px "${L.font}",sans-serif`;
+ const mc=document.createElement('canvas').getContext('2d');mc.font=font(fs);
+ const est=Math.max(...raw.split('\n').map(t=>mc.measureText(t||' ').width))*(1+Math.max(0,ls)*1.2)+fs*(arc?0:0);
+ if(est>7600)return textCanvas(L,Math.max(40,Math.floor(fs*7600/est)));
+ const nat='letterSpacing' in mc,manual=ls&&!nat&&!arab;
+ const prep=x=>{x.font=font(fs);x.textBaseline='alphabetic';if(nat)x.letterSpacing=(arab?0:ls*fs)+'px';x.lineJoin='round';x.miterLimit=2};
+ prep(mc);const pad=Math.ceil(fs*.06+sw*fs);
+ const chars=t=>[...t];
+ const adv=t=>{if(manual){let w=0;for(const ch of chars(t))w+=mc.measureText(ch).width+ls*fs;return w-ls*fs}const w=mc.measureText(t).width;return nat&&ls&&!arab?w-ls*fs:w};
+ const drawLine=(x,t,X,Y,stroke)=>{const f=stroke?(a,b,c)=>x.strokeText(a,b,c):(a,b,c)=>x.fillText(a,b,c);if(manual){let cx=X;for(const ch of chars(t)){f(ch,cx,Y);cx+=x.measureText(ch).width+ls*fs}}else f(t,X,Y)};
+ const paint=(x,draw)=>{if(sw>0){x.strokeStyle=L.sc||'#ffffff';x.lineWidth=sw*fs*2;draw(true)}x.fillStyle=L.col;draw(false)};
+ let c=document.createElement('canvas'),x;
+ if(arc){const t=raw.replace(/\n+/g,' ')||' ',cs=chars(t),ws=cs.map(ch=>mc.measureText(ch).width),tot=ws.reduce((a,b)=>a+b,0)+ls*fs*(cs.length-1)||1,th=Math.abs(arc)*Math.PI/180,R=tot/th,up=arc>0;
+  const m=mc.measureText(t),asc=(m.actualBoundingBoxAscent||fs*.8),des=(m.actualBoundingBoxDescent||fs*.2);
+  const pl=[];let cum=0;for(let j=0;j<cs.length;j++){const ph=-th/2+(cum+ws[j]/2)/R;cum+=ws[j]+ls*fs;pl.push(up?{x:R*Math.sin(ph),y:-R*Math.cos(ph),r:ph}:{x:R*Math.sin(ph),y:R*Math.cos(ph),r:-ph})}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;pl.forEach((q,j)=>{const hw=ws[j]/2,co=Math.cos(q.r),si=Math.sin(q.r);for(const [u,v] of [[-hw,-asc],[hw,-asc],[-hw,des],[hw,des]]){const X=q.x+u*co-v*si,Y=q.y+u*si+v*co;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}});
+  c.width=Math.max(4,Math.ceil(x1-x0+2*pad));c.height=Math.max(4,Math.ceil(y1-y0+2*pad));x=c.getContext('2d');prep(x);if(nat)x.letterSpacing='0px';x.textAlign='center';
+  paint(x,stroke=>pl.forEach((q,j)=>{x.save();x.translate(q.x-x0+pad,q.y-y0+pad);x.rotate(q.r);stroke?x.strokeText(cs[j],0,0):x.fillText(cs[j],0,0);x.restore()}))}
+ else{const lines=raw.split('\n'),LS=lines.map(t=>{const m=mc.measureText(t||' ');return{t,w:adv(t),l:m.actualBoundingBoxLeft||0,r:Math.max(m.actualBoundingBoxRight||0,adv(t)),a:t.trim()?m.actualBoundingBoxAscent:0,d:t.trim()?m.actualBoundingBoxDescent:0}}),mw=Math.max(...LS.map(o=>o.w),1);
+  const fm=mc.measureText('Hg'),A0=fm.actualBoundingBoxAscent||fs*.75,D0=fm.actualBoundingBoxDescent||fs*.2;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;LS.forEach((o,i)=>{o.bx=al==='left'?0:al==='right'?mw-o.w:(mw-o.w)/2;o.by=i*fs*lsp;x0=Math.min(x0,o.bx-o.l);x1=Math.max(x1,o.bx+o.r);y0=Math.min(y0,o.by-(o.a||(lines.length>1?A0:0)));y1=Math.max(y1,o.by+(o.d||(lines.length>1?D0*.2:0)))});
+  if(y1-y0<fs*.2){y0=-A0;y1=D0}
+  c.width=Math.max(4,Math.ceil(x1-x0+2*pad));c.height=Math.max(4,Math.ceil(y1-y0+2*pad));x=c.getContext('2d');prep(x);if(arab)x.direction='rtl',x.textAlign='left';
+  paint(x,stroke=>LS.forEach(o=>{if(o.t)drawLine(x,o.t,o.bx-x0+pad,o.by-y0+pad,stroke)}))}
+ c._fs=fs;return c}
 function fitNew(L,f){const A=area(),asp=L.src.width/L.src.height;L.w=Math.min(A.w*f,A.h*f*asp);L.x=A.w/2;L.y=A.h/2}
 function addImg(src,name,opt){opt=opt||{};if(name!=='Sample logo')logEv('design',`Uploaded ${name}`,'design');const sc=Math.min(1,(opt.max||3000)/Math.max(src.width,src.height)),c=document.createElement('canvas');c.width=Math.round(src.width*sc);c.height=Math.round(src.height*sc);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
  const L={id:++lid,t:'img',name,raw:c,rot:0,bg:bgDef(),aim:null,man:null};compose(L);fitNew(L,.8);if(!opt.quiet&&name!=='Sample logo'){try{const k=bgKind(c);if(k)setTimeout(()=>toast(`${name} is not transparent: it has a ${k==='checker'?'fake checkerboard':'white'} background that would print${ST.m==='sub'?'':' as a white box on film'}.`,'mid','Remove it',()=>cleanLayer(L)),400)}catch(_){}}if(opt.w){const A0=area(),fw=L.w;L.w=opt.w;if(L.w>A0.w+1e-3||lh(L)>A0.h+1e-3){L.w=fw;fitNew(L,1)}}LY.push(L);SEL=L;update();if(opt.quiet)return;
  const d=Math.round(dpiOf(L));if(d<150&&name!=='Sample logo'){const sw=L.src.width/200*2.54;alarm(`${name} is only ${L.src.width} × ${L.src.height} px. At ${f1(L.w)} cm wide it prints at ${d} DPI and will look blurry or pixelated. It stays sharp up to about ${f1(sw)} cm wide. For bigger prints, ask the client for a larger file or a vector logo (AI, PDF, SVG, EPS).`,`Resize to ${f1(sw)} cm`,'Keep this size',()=>{L.w=sw;update()})}}
-function addText(){const L={id:++lid,t:'txt',name:'Text',txt:'Your text',font:'Archivo',wt:700,col:lum(ST.col)<.45?'#ffffff':'#111111',rot:0};L.src=textCanvas(L);fitNew(L,.6);LY.push(L);SEL=L;update()}
+function addText(){const L={id:++lid,t:'txt',name:'Text',txt:'Your text',font:'Archivo',wt:700,col:lum(ST.col)<.45?'#ffffff':'#111111',rot:0,al:'center',ls:0,lsp:115,st:0,sc:lum(ST.col)<.45?'#111111':'#ffffff',arc:0};L.src=textCanvas(L);fitNew(L,.6);LY.push(L);SELS=new Set([L]);SEL=L;update();editText(true)}
+function editText(sel){if(innerWidth<=760){const pr=$('pR');if(pr)pr.classList.remove('fold')}setTimeout(()=>{const p=$('pTxt'),t=$('tTxt');if(!p||p.hidden)return;p.scrollIntoView({block:'start',behavior:'smooth'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');try{t.focus({preventScroll:true});if(sel)t.select()}catch(_){}} ,60)}
 function refit(){if(!LY.length)return;const A=area();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const L of LY){const b=bbox(L);x0=Math.min(x0,b.x0);y0=Math.min(y0,b.y0);x1=Math.max(x1,b.x1);y1=Math.max(y1,b.y1)}
  const s=Math.min(1,A.w*.9/(x1-x0),A.h*.9/(y1-y0)),cx=(x0+x1)/2,cy=(y0+y1)/2;for(const L of LY){L.x=A.w/2+(L.x-cx)*s;L.y=A.h/2+(L.y-cy)*s;L.w*=s}}
 function renderLayers(x,k){x.imageSmoothingQuality='high';for(const L of LY){if(L.hid)continue;const need=lh(L)*k,src=L.t==='txt'&&need>L.src.height*1.05?textCanvas(L,Math.min(1600,360*need/L.src.height)):L.src;x.save();x.translate(L.x*k,L.y*k);x.rotate(L.rot*Math.PI/180);if(L.fx||L.fy)x.scale(L.fx?-1:1,L.fy?-1:1);if(L.shp)shapeClip(x,L,k);x.drawImage(src,-L.w/2*k,-lh(L)/2*k,L.w*k,lh(L)*k);x.restore()}}
@@ -697,7 +731,7 @@ ed.addEventListener('pointermove',e=>{HP=pt(e);if(drag&&(drag.m==='c'||drag.m===
   else{const t=Math.max(drag.len0*.05,(p.x-drag.an[0])*u[0]+(p.y-drag.an[1])*u[1]);L.w=Math.max(.3,drag.w0*t/drag.len0);const s2=L.w/drag.w0;L.x=drag.an[0]+u[0]*drag.len0*s2/2;L.y=drag.an[1]+u[1]*drag.len0*s2/2}ed.style.cursor=ed.style.cursor||'nwse-resize'}
  else if(drag.m==='rot'){let r=drag.r0+(Math.atan2(p.y-L.y,p.x-L.x)*180/Math.PI-drag.a0);if(e.shiftKey)r=Math.round(r/15)*15;else{const n=Math.round(r/90)*90;if(Math.abs(r-n)<4)r=n}r=((r+180)%360+360)%360-180;L.rot=Math.round(r*10)/10;ed.style.cursor='grabbing'}
  else{const l=loc(L,p),asp=L.src.width/L.src.height;L.w=Math.max(.3,2*Math.max(Math.abs(l.x),Math.abs(l.y)*asp))}update()});
-const endDrag=()=>{if(drag){if(drag.m==='box'){const a=drag.p0,b2=drag.p1,X0=Math.min(a.x,b2.x),X1=Math.max(a.x,b2.x),Y0=Math.min(a.y,b2.y),Y1=Math.max(a.y,b2.y);if(X1-X0>.05||Y1-Y0>.05)for(const L of LY){if(L.hid||L.lock)continue;const q=bbox(L);if(q.x1>X0&&q.x0<X1&&q.y1>Y0&&q.y0<Y1){SELS.add(L);SEL=L}}}if(drag.m==='b'){rebuild(drag.L);STK=[]}drag=null;guideL=null;update()}};ed.addEventListener('dblclick',e=>{const L=layerAt(pt(e),6);if(L&&L.t==='txt'){SELS=new Set([L]);SEL=L;update();setTimeout(()=>{const t=$('tTxt');if(t){t.focus();t.select()}},50)}});
+const endDrag=()=>{if(drag){if(drag.m==='box'){const a=drag.p0,b2=drag.p1,X0=Math.min(a.x,b2.x),X1=Math.max(a.x,b2.x),Y0=Math.min(a.y,b2.y),Y1=Math.max(a.y,b2.y);if(X1-X0>.05||Y1-Y0>.05)for(const L of LY){if(L.hid||L.lock)continue;const q=bbox(L);if(q.x1>X0&&q.x0<X1&&q.y1>Y0&&q.y0<Y1){SELS.add(L);SEL=L}}}if(drag.m==='b'){rebuild(drag.L);STK=[]}drag=null;guideL=null;update()}};ed.addEventListener('dblclick',e=>{const L=layerAt(pt(e),6);if(L&&L.t==='txt'){SELS=new Set([L]);SEL=L;update();editText(true)}});
 ed.addEventListener('pointerleave',()=>{HP=null;if(BR.m)update()});ed.addEventListener('pointerup',endDrag);ed.addEventListener('pointercancel',endDrag);
 ed.addEventListener('keydown',e=>{if(!SELS.size)return;const s=e.shiftKey?1:.1,k={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];
  if(k){for(const L of selList()){L.x+=k[0];L.y+=k[1]}e.preventDefault();update()}else if(e.key==='Delete'||e.key==='Backspace'){delSel();e.preventDefault()}});
@@ -813,7 +847,7 @@ function syncUI(){const it=item(),A=area(),sp=spec()||{};document.body.dataset.m
  $('grp').hidden=!SELS.size;$('alT').textContent=SELS.size>1?'to each other':'to the print area';{const L1=SELS.size===1?SEL:null;if(L1){$('aLk').textContent=L1.lock?'Unlock':'Lock';$('aHd').textContent=L1.hid?'Show':'Hide'}}$('gArr').hidden=SELS.size<2;$('grpT').textContent=SELS.size>1?`${SELS.size} layers selected`:'Selected layer';
  const L=LY.includes(SEL)&&SELS.size===1?SEL:null;$('props').hidden=!L;
  if(L){syncShape(L);const d=Math.round(dpiOf(L)),lv=lvl(d);$('dpiB').className='dpi lv-'+(L.t==='img'?lv:'ok');$('dpiB').innerHTML=L.t==='img'?`<span>${lv==='bad'?'Low resolution':lv==='mid'?'Acceptable resolution':'Sharp'}<br><small>${L.src.width} × ${L.src.height} px</small></span><b>${d} DPI</b>`:'<span>Text is drawn fresh at print size and stays sharp.</span>';const set=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v};set('pw',f1(L.w));set('ph',f1(lh(L)));set('px',f1(L.x-L.w/2));set('py',f1(L.y-lh(L)/2));set('pr',L.rot);set('prN',L.rot);
-  $('pImg').hidden=L.t!=='img';$('pTxt').hidden=L.t!=='txt';$('cropW').hidden=L.t!=='img';$('bCrop').textContent=CROP===L?'Done cropping':'Crop';$('bCrop').setAttribute('aria-pressed',CROP===L);$('bCropR').disabled=!L.crop;if(L.t==='img'){syncBg(L)}else{set('tTxt',L.txt);$('tFont').value=L.font;$('tWt').value=L.wt;$('tCol').value=L.col}}
+  $('pImg').hidden=L.t!=='img';$('pTxt').hidden=L.t!=='txt';$('cropW').hidden=L.t!=='img';$('bCrop').textContent=CROP===L?'Done cropping':'Crop';$('bCrop').setAttribute('aria-pressed',CROP===L);$('bCropR').disabled=!L.crop;if(L.t==='img'){syncBg(L)}else{syncText(L)}}
 }
 function warns(){const A=area(),w=[];if(!LY.length)w.push(['','Upload a logo or add text to start.']);
  for(const L of LY.filter(L=>!L.hid)){const n=L.t==='txt'?`"${L.txt}"`:L.name;if(L.t==='img'){const d=Math.round(dpiOf(L));
@@ -827,7 +861,7 @@ function warns(){const A=area(),w=[];if(!LY.length)w.push(['','Upload a logo or 
  if(!w.length)w.push(['ok',`Ready to add. ${f1(A.w)} × ${f1(A.h)} cm, ${MT[ST.m].n}${ST.m==='sub'?', mirrored on export':''}.`]);
  $('warns').innerHTML=w.map(([c,t])=>`<p class="${c}">${esc(t)}</p>`).join('')}
 let HIST=[],FUT=[],hT=0,sidN=0;const SID=new WeakMap(),cid=c=>{if(!c)return 0;if(!SID.has(c))SID.set(c,++sidN);return SID.get(c)};
-function sig(){return JSON.stringify([LY.map(L=>[L.id,+L.x.toFixed(3),+L.y.toFixed(3),+L.w.toFixed(3),L.rot,L.txt,L.font,L.col,L.wt,L.bg,L.crop,L.fx,L.fy,L.hid,L.lock,L.shp,L.rad,cid(L.src)]),J.map(e=>e.id+':'+e.qty)])}
+function sig(){return JSON.stringify([LY.map(L=>[L.id,+L.x.toFixed(3),+L.y.toFixed(3),+L.w.toFixed(3),L.rot,L.txt,L.font,L.col,L.wt,L.bg,L.crop,L.fx,L.fy,L.hid,L.lock,L.shp,L.rad,L.it,L.up,L.al,L.ls,L.lsp,L.st,L.sc,L.arc,cid(L.src)]),J.map(e=>e.id+':'+e.qty)])}
 const cloneL=L=>Object.assign({},L,{bg:L.bg?Object.assign({},L.bg):L.bg,crop:L.crop?Object.assign({},L.crop):null});
 function checkpoint(){if(drag||mdrag){histSoon();return}const s=sig();if(HIST.length&&HIST[HIST.length-1].sig===s)return;HIST.push({ly:LY.map(cloneL),sels:[...SELS].map(L=>L.id),sel:SEL?SEL.id:null,j:J.map(e=>[e,e.qty]),sig:s,lab:hLabel(HIST[HIST.length-1]),t:Date.now()});if(!$('logD').hidden)renderLog();if(HIST.length>100)HIST.shift();FUT=[];undoUI()}
 function hLabel(p){if(!p)return'Opened the studio';const nm=L=>L.t==='txt'?`text "${String(L.txt||'').slice(0,18)}"`:L.name||'logo',a=new Map(p.ly.map(L=>[L.id,L])),b=new Set(LY.map(L=>L.id));
@@ -893,10 +927,25 @@ $('layers').onclick=e=>{const b=e.target.closest('button');if(b){if(CROP)endCrop
 const num=(id,fn)=>$(id).addEventListener('input',()=>{const v=parseFloat($(id).value);if(SEL&&!isNaN(v)){fn(SEL,v);update()}});
 num('pw',(L,v)=>{const cx=L.x;L.w=Math.max(.3,v);L.x=cx});num('ph',(L,v)=>{L.w=Math.max(.3,v*L.src.width/L.src.height)});
 num('px',(L,v)=>{L.x=v+L.w/2});num('py',(L,v)=>{L.y=v+lh(L)/2});num('pr',(L,v)=>{L.rot=v});num('prN',(L,v)=>{v=((v%360)+540)%360-180;L.rot=Math.round(v*10)/10});
-const retext=()=>{const L=SEL;if(!L||L.t!=='txt')return;const h0=lh(L);L.src=textCanvas(L);L.w=h0*L.src.width/L.src.height;update()};
-$('tTxt').addEventListener('input',e=>{if(SEL){SEL.txt=e.target.value;retext()}});
-$('tFont').onchange=e=>{if(!SEL)return;SEL.font=e.target.value;const L=SEL;document.fonts.load(`${L.wt} 100px "${L.font}"`).then(()=>{if(L===SEL)retext()}).catch(()=>{});retext()};
-$('tWt').onchange=e=>{if(SEL){SEL.wt=+e.target.value;retext()}};$('tCol').oninput=e=>{if(SEL){SEL.col=e.target.value;retext()}};
+const retext=(L0)=>{const L=L0||SEL;if(!L||L.t!=='txt')return;const o=L.src,k=L.w/(o.width/(o._fs||360));L.src=textCanvas(L);L.w=Math.max(.3,L.src.width/(L.src._fs||360)*k);const A=area(),sc=Math.min(1,A.w*.98/L.w,A.h*.98/lh(L));if(sc<1)L.w*=sc;update()};
+$('tTxt').addEventListener('input',e=>{if(SEL&&SEL.t==='txt'){SEL.txt=e.target.value;retext()}});
+$('tTxt').addEventListener('keydown',e=>e.stopPropagation());
+const TSW=['#111111','#ffffff','#e2007a','#00a0e3','#ffd400','#d62828','#1f7a3a','#f28c28','#7b3fa0','#c9a227','#8a8f98','#1d2a4d'];
+$('tSw').innerHTML=TSW.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('');
+const tSet=(k,v,quiet)=>{const ls=selList().filter(L=>L.t==='txt');if(!ls.length)return;for(const L of ls){L[k]=v;retext(L)}if(!quiet){clearTimeout(hT);checkpoint()}syncText(SEL)};
+$('tSw').onclick=e=>{const b=e.target.closest('button');if(b)tSet('col',b.dataset.c)};
+$('tAl').onclick=e=>{const b=e.target.closest('button');if(b)tSet('al',b.dataset.a)};
+$('tIt').onclick=()=>tSet('it',!(SEL&&SEL.it));$('tUp').onclick=()=>tSet('up',!(SEL&&SEL.up));
+for(const [id,k] of [['tLs','ls'],['tLh','lsp'],['tSt','st'],['tArc','arc']]){$(id).oninput=e=>tSet(k,+e.target.value,true);$(id).onchange=()=>{clearTimeout(hT);checkpoint()}}
+$('tSc').oninput=e=>{const v=e.target.value;for(const L of selList().filter(L=>L.t==='txt')){L.sc=v;if(!L.st)L.st=4;retext(L)}syncText(SEL)};$('tSc').onchange=()=>{clearTimeout(hT);checkpoint()};
+function syncText(L){if(!L||L.t!=='txt')return;if(document.activeElement!==$('tTxt'))$('tTxt').value=L.txt;$('tFont').value=L.font;$('tWt').value=String(L.wt||400);$('tCol').value=L.col;$('tSc').value=L.sc||'#ffffff';
+ $('tSw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c.toLowerCase()===String(L.col).toLowerCase()));
+ $('tAl').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===(L.al||'center')));$('tIt').setAttribute('aria-pressed',!!L.it);$('tUp').setAttribute('aria-pressed',!!L.up);
+ const ar=AR_RE.test(L.txt||'');$('tLhW').hidden=!/\n/.test(L.txt||'');
+ $('tLs').value=L.ls||0;$('tLsV').textContent=(L.ls||0)+'%';$('tLh').value=L.lsp||115;$('tLhV').textContent=((L.lsp||115)/100).toFixed(2)+'×';
+ $('tSt').value=L.st||0;$('tStV').textContent=L.st?L.st+'%':'None';$('tArc').value=L.arc||0;$('tArcV').textContent=ar?'Off':L.arc?(L.arc>0?'↑ ':'↓ ')+Math.abs(L.arc)+'°':'Flat';$('tArc').disabled=ar}
+$('tFont').onchange=e=>{const v=e.target.value,ls=selList().filter(L=>L.t==='txt');if(!ls.length)return;for(const L of ls)L.font=v;const go=()=>{for(const L of ls)retext(L)};Promise.all([300,400,500,700,900].map(w=>document.fonts.load(`${w} 100px "${v}"`,'Aa\u0627\u0644'))).then(go).catch(()=>{});go();clearTimeout(hT);checkpoint()};
+$('tWt').onchange=e=>{const v=+e.target.value,ls=selList().filter(L=>L.t==='txt');for(const L of ls)L.wt=v;document.fonts.load(`${v} 100px "${(SEL||{}).font}"`).then(()=>ls.forEach(L=>retext(L))).catch(()=>{});tSet('wt',v)};$('tCol').oninput=e=>tSet('col',e.target.value,true);$('tCol').onchange=()=>{clearTimeout(hT);checkpoint()};
 function delSel(){if(!SELS.size&&SEL)SELS=new Set([SEL]);if(!SELS.size)return;LY=LY.filter(L=>!SELS.has(L));SELS=new Set();SEL=null;update()}
 function selList(){return LY.filter(L=>SELS.has(L))}
 function gbox(ls){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const L of ls){const b=bbox(L);x0=Math.min(x0,b.x0);y0=Math.min(y0,b.y0);x1=Math.max(x1,b.x1);y1=Math.max(y1,b.y1)}return{x0,y0,x1,y1}}
@@ -1460,7 +1509,7 @@ $('qCsv').onclick=async()=>{if(!J.length)return;const q=quote(),c=v=>`"${String(
 const dbAll=st=>new Promise(r=>{try{const q=DB.transaction(st).objectStore(st).getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}});
 const dbPut=(st,v)=>new Promise(r=>{try{const t=DB.transaction(st,'readwrite');t.objectStore(st).put(v);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}});
 const dbDel=(st,id)=>new Promise(r=>{try{const t=DB.transaction(st,'readwrite');t.objectStore(st).delete(id);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}});
-async function serialLayers(arr){const ls=[];for(const L of(arr||LY)){const o={id:L.id,t:L.t,name:L.name,x:L.x,y:L.y,w:L.w,rot:L.rot,txt:L.txt,font:L.font,col:L.col,wt:L.wt,bg:L.bg,crop:L.crop,fx:L.fx,fy:L.fy,hid:L.hid,lock:L.lock,shp:L.shp||'',rad:L.rad};
+async function serialLayers(arr){const ls=[];for(const L of(arr||LY)){const o={id:L.id,t:L.t,name:L.name,x:L.x,y:L.y,w:L.w,rot:L.rot,txt:L.txt,font:L.font,col:L.col,wt:L.wt,bg:L.bg,crop:L.crop,fx:L.fx,fy:L.fy,hid:L.hid,lock:L.lock,shp:L.shp||'',rad:L.rad,it:L.it,up:L.up,al:L.al,ls:L.ls,lsp:L.lsp,st:L.st,sc:L.sc,arc:L.arc};
  if(L.t==='img'){if(!L._rb)L._rb=await new Promise(r=>L.raw.toBlob(r,'image/png'));o.raw=L._rb}ls.push(o)}return ls}
 async function deserialLayers(ls){const out=[];for(const o of ls){const L=Object.assign({},o,{aim:null,man:null});if(o.t==='img'){const bm=await createImageBitmap(o.raw),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);L.raw=c;L._rb=o.raw;L.bg=Object.assign(bgDef(),o.bg||{});compose(L)}else L.src=textCanvas(L);L.id=++lid;out.push(L)}return out}
 /* orders */
@@ -1732,5 +1781,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let _lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-_lt<320&&!e.target.closest('input,textarea,select'))e.preventDefault();_lt=n},{passive:false});
 </script>
+<style>
+.txp{display:grid;gap:10px;border:1px solid var(--line);border-top:2px solid #ecebe7;padding:12px;scroll-margin-top:90px}
+@media(max-width:760px){.txp{scroll-margin-top:calc(var(--toph,64px) + 10px)}}
+.txp textarea{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;font:inherit;font-size:16px;line-height:1.35;background:#0d0d0d;color:#f2f2f2;border:1px solid var(--line2);border-radius:2px;padding:10px}
+.txp textarea:focus{outline:2px solid #ecebe7;outline-offset:-1px}
+.txp .seg button{min-height:38px;font-size:13px}
+.txp .sw{display:flex;gap:5px;flex-wrap:wrap;flex:1}.txp .sw button{width:26px;height:26px;border-radius:50%;border:1px solid #555;cursor:pointer;padding:0}.txp .sw button[aria-pressed=true]{outline:2px solid #ecebe7;outline-offset:2px}
+.txp .cpick{width:40px;height:36px;border:0;background:none;padding:0;flex:none;cursor:pointer}.txp .cpick.sm{width:34px;height:30px}
+.txp .sl{display:grid;grid-template-columns:92px 1fr 46px auto;align-items:center;gap:8px;font-size:13px;color:#cfcfcf}.txp .sl output{text-align:right;font-variant-numeric:tabular-nums;color:#9a9a9a;font-size:12px}
+.txp.flash{animation:txf 1.2s ease}@keyframes txf{0%{border-color:#ecebe7;background:rgba(236,235,231,.08)}100%{background:transparent}}
+</style>
 </body>
 </html>
