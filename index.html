@@ -216,6 +216,8 @@ input[type=range]{width:100%;accent-color:#ecebe7}
     <div class="g4"><button id="aCH" title="Centre horizontally">Centre ↔</button><button id="aCV" title="Centre vertically">Centre ↕</button><button id="aFit">Fit area</button><button id="aDup">Copy</button></div>
     <div class="g4"><button id="aFH" title="Mirror left to right">Mirror ↔</button><button id="aFV" title="Mirror top to bottom">Mirror ↕</button><button id="aLk">Lock</button><button id="aHd">Hide</button></div>
     <div class="g4"><button id="aUp">Forward</button><button id="aDn">Back</button><button id="aR0">Rotate 0°</button><button id="aDel" style="color:var(--m)">Delete</button></div>
+    <div><p class="lab">Shape</p><div class="chips" id="shp" role="group" aria-label="Shape" style="flex-wrap:nowrap"><button data-s="" style="flex:1">Square</button><button data-s="round" style="flex:1">Round corners</button><button data-s="circle" style="flex:1">Circle</button><button data-s="oval" style="flex:1">Oval</button></div>
+    <div class="row" id="radW" style="flex-wrap:nowrap;align-items:center;margin-top:8px"><input type="range" id="rad" min="2" max="50" step="1" aria-label="Corner roundness" style="flex:1"><span class="hint" id="radV" style="width:44px;text-align:right">15%</span></div></div>
     <div class="row" id="cropW" style="flex-wrap:nowrap"><button class="ic" id="bCrop" style="flex:1">Crop</button><button class="ic" id="bCropR" style="flex:1">Reset crop</button></div>
     <div id="pImg" class="bgr">
       <p class="lab" style="margin:0"><span>Background</span><button class="lnk" id="bgReset">Restore original</button></p>
@@ -610,7 +612,8 @@ function addImg(src,name,opt){opt=opt||{};if(name!=='Sample logo')logEv('design'
 function addText(){const L={id:++lid,t:'txt',name:'Text',txt:'Your text',font:'Archivo',wt:700,col:lum(ST.col)<.45?'#ffffff':'#111111',rot:0};L.src=textCanvas(L);fitNew(L,.6);LY.push(L);SEL=L;update()}
 function refit(){if(!LY.length)return;const A=area();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const L of LY){const b=bbox(L);x0=Math.min(x0,b.x0);y0=Math.min(y0,b.y0);x1=Math.max(x1,b.x1);y1=Math.max(y1,b.y1)}
  const s=Math.min(1,A.w*.9/(x1-x0),A.h*.9/(y1-y0)),cx=(x0+x1)/2,cy=(y0+y1)/2;for(const L of LY){L.x=A.w/2+(L.x-cx)*s;L.y=A.h/2+(L.y-cy)*s;L.w*=s}}
-function renderLayers(x,k){x.imageSmoothingQuality='high';for(const L of LY){if(L.hid)continue;const need=lh(L)*k,src=L.t==='txt'&&need>L.src.height*1.05?textCanvas(L,Math.min(1600,360*need/L.src.height)):L.src;x.save();x.translate(L.x*k,L.y*k);x.rotate(L.rot*Math.PI/180);if(L.fx||L.fy)x.scale(L.fx?-1:1,L.fy?-1:1);x.drawImage(src,-L.w/2*k,-lh(L)/2*k,L.w*k,lh(L)*k);x.restore()}}
+function renderLayers(x,k){x.imageSmoothingQuality='high';for(const L of LY){if(L.hid)continue;const need=lh(L)*k,src=L.t==='txt'&&need>L.src.height*1.05?textCanvas(L,Math.min(1600,360*need/L.src.height)):L.src;x.save();x.translate(L.x*k,L.y*k);x.rotate(L.rot*Math.PI/180);if(L.fx||L.fy)x.scale(L.fx?-1:1,L.fy?-1:1);if(L.shp)shapeClip(x,L,k);x.drawImage(src,-L.w/2*k,-lh(L)/2*k,L.w*k,lh(L)*k);x.restore()}}
+function shapeClip(x,L,k){const w=Math.abs(L.w*k),h=Math.abs(lh(L)*k);x.beginPath();if(L.shp==='circle')x.arc(0,0,Math.min(w,h)/2,0,Math.PI*2);else if(L.shp==='oval')x.ellipse(0,0,w/2,h/2,0,0,Math.PI*2);else{const r=Math.min(w,h)*Math.min(50,Math.max(0,L.rad==null?15:L.rad))/100;x.roundRect(-w/2,-h/2,w,h,r)}x.clip()}
 function designCanvas(A,k){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(A.w*k));c.height=Math.max(1,Math.round(A.h*k));const x=c.getContext('2d');
  if(ST.bg&&ST.m==='sub'&&!A.trim){x.fillStyle=ST.bgc;x.fillRect(0,0,c.width,c.height)}renderLayers(x,c.width/A.w);return c}
 
@@ -809,7 +812,7 @@ function syncUI(){const it=item(),A=area(),sp=spec()||{};document.body.dataset.m
  for(const L of[...SELS])if(!LY.includes(L))SELS.delete(L);if(SEL&&!LY.includes(SEL))SEL=null;if(SEL&&!SELS.has(SEL))SELS=new Set([SEL]);if(!SEL&&SELS.size)SEL=selList().pop()||null;
  $('grp').hidden=!SELS.size;$('alT').textContent=SELS.size>1?'to each other':'to the print area';{const L1=SELS.size===1?SEL:null;if(L1){$('aLk').textContent=L1.lock?'Unlock':'Lock';$('aHd').textContent=L1.hid?'Show':'Hide'}}$('gArr').hidden=SELS.size<2;$('grpT').textContent=SELS.size>1?`${SELS.size} layers selected`:'Selected layer';
  const L=LY.includes(SEL)&&SELS.size===1?SEL:null;$('props').hidden=!L;
- if(L){const d=Math.round(dpiOf(L)),lv=lvl(d);$('dpiB').className='dpi lv-'+(L.t==='img'?lv:'ok');$('dpiB').innerHTML=L.t==='img'?`<span>${lv==='bad'?'Low resolution':lv==='mid'?'Acceptable resolution':'Sharp'}<br><small>${L.src.width} × ${L.src.height} px</small></span><b>${d} DPI</b>`:'<span>Text is drawn fresh at print size and stays sharp.</span>';const set=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v};set('pw',f1(L.w));set('ph',f1(lh(L)));set('px',f1(L.x-L.w/2));set('py',f1(L.y-lh(L)/2));set('pr',L.rot);set('prN',L.rot);
+ if(L){syncShape(L);const d=Math.round(dpiOf(L)),lv=lvl(d);$('dpiB').className='dpi lv-'+(L.t==='img'?lv:'ok');$('dpiB').innerHTML=L.t==='img'?`<span>${lv==='bad'?'Low resolution':lv==='mid'?'Acceptable resolution':'Sharp'}<br><small>${L.src.width} × ${L.src.height} px</small></span><b>${d} DPI</b>`:'<span>Text is drawn fresh at print size and stays sharp.</span>';const set=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v};set('pw',f1(L.w));set('ph',f1(lh(L)));set('px',f1(L.x-L.w/2));set('py',f1(L.y-lh(L)/2));set('pr',L.rot);set('prN',L.rot);
   $('pImg').hidden=L.t!=='img';$('pTxt').hidden=L.t!=='txt';$('cropW').hidden=L.t!=='img';$('bCrop').textContent=CROP===L?'Done cropping':'Crop';$('bCrop').setAttribute('aria-pressed',CROP===L);$('bCropR').disabled=!L.crop;if(L.t==='img'){syncBg(L)}else{set('tTxt',L.txt);$('tFont').value=L.font;$('tWt').value=L.wt;$('tCol').value=L.col}}
 }
 function warns(){const A=area(),w=[];if(!LY.length)w.push(['','Upload a logo or add text to start.']);
@@ -824,7 +827,7 @@ function warns(){const A=area(),w=[];if(!LY.length)w.push(['','Upload a logo or 
  if(!w.length)w.push(['ok',`Ready to add. ${f1(A.w)} × ${f1(A.h)} cm, ${MT[ST.m].n}${ST.m==='sub'?', mirrored on export':''}.`]);
  $('warns').innerHTML=w.map(([c,t])=>`<p class="${c}">${esc(t)}</p>`).join('')}
 let HIST=[],FUT=[],hT=0,sidN=0;const SID=new WeakMap(),cid=c=>{if(!c)return 0;if(!SID.has(c))SID.set(c,++sidN);return SID.get(c)};
-function sig(){return JSON.stringify([LY.map(L=>[L.id,+L.x.toFixed(3),+L.y.toFixed(3),+L.w.toFixed(3),L.rot,L.txt,L.font,L.col,L.wt,L.bg,L.crop,L.fx,L.fy,L.hid,L.lock,cid(L.src)]),J.map(e=>e.id+':'+e.qty)])}
+function sig(){return JSON.stringify([LY.map(L=>[L.id,+L.x.toFixed(3),+L.y.toFixed(3),+L.w.toFixed(3),L.rot,L.txt,L.font,L.col,L.wt,L.bg,L.crop,L.fx,L.fy,L.hid,L.lock,L.shp,L.rad,cid(L.src)]),J.map(e=>e.id+':'+e.qty)])}
 const cloneL=L=>Object.assign({},L,{bg:L.bg?Object.assign({},L.bg):L.bg,crop:L.crop?Object.assign({},L.crop):null});
 function checkpoint(){if(drag||mdrag){histSoon();return}const s=sig();if(HIST.length&&HIST[HIST.length-1].sig===s)return;HIST.push({ly:LY.map(cloneL),sels:[...SELS].map(L=>L.id),sel:SEL?SEL.id:null,j:J.map(e=>[e,e.qty]),sig:s,lab:hLabel(HIST[HIST.length-1]),t:Date.now()});if(!$('logD').hidden)renderLog();if(HIST.length>100)HIST.shift();FUT=[];undoUI()}
 function hLabel(p){if(!p)return'Opened the studio';const nm=L=>L.t==='txt'?`text "${String(L.txt||'').slice(0,18)}"`:L.name||'logo',a=new Map(p.ly.map(L=>[L.id,L])),b=new Set(LY.map(L=>L.id));
@@ -836,7 +839,7 @@ function hLabel(p){if(!p)return'Opened the studio';const nm=L=>L.t==='txt'?`text
  if(p.ly.map(L=>L.id).join()!==LY.map(L=>L.id).join())return'Changed layer order';
  const ch=[];for(const L of LY){const o=a.get(L.id);if(!o)continue;let w='';
   if(o.t==='img'&&JSON.stringify(o.bg||null)!==JSON.stringify(L.bg||null))w='Background removal on';else if(o.txt!==L.txt||o.font!==L.font||o.col!==L.col||o.wt!==L.wt)w='Edited';else if(JSON.stringify(o.crop||null)!==JSON.stringify(L.crop||null))w='Cropped';
-  else if(!!o.fx!==!!L.fx||!!o.fy!==!!L.fy)w='Mirrored';else if(!!o.hid!==!!L.hid)w=L.hid?'Hid':'Showed';else if(!!o.lock!==!!L.lock)w=L.lock?'Locked':'Unlocked';else if(Math.abs(o.w-L.w)>1e-3)w='Resized';else if(o.rot!==L.rot)w='Rotated';
+  else if(!!o.fx!==!!L.fx||!!o.fy!==!!L.fy)w='Mirrored';else if((o.shp||'')!==(L.shp||'')||(o.rad||0)!==(L.rad||0))w=L.shp==='circle'?'Made round':L.shp==='oval'?'Made oval':L.shp?'Rounded corners':'Square corners';else if(!!o.hid!==!!L.hid)w=L.hid?'Hid':'Showed';else if(!!o.lock!==!!L.lock)w=L.lock?'Locked':'Unlocked';else if(Math.abs(o.w-L.w)>1e-3)w='Resized';else if(o.rot!==L.rot)w='Rotated';
   else if(Math.abs(o.x-L.x)>1e-3||Math.abs(o.y-L.y)>1e-3)w='Moved';else if(o.src!==L.src)w='Changed';if(w)ch.push([w,L])}
  if(!ch.length)return'Changed';if(ch.length>1){const w=ch[0][0];return ch.every(c=>c[0]===w)?`${w} ${ch.length} layers`:`Changed ${ch.length} layers`}return`${ch[0][0]} ${nm(ch[0][1])}`}
 function jumpH(t){if(CROP)CROP=null;while(HIST.length-1>t&&HIST.length>1)FUT.push(HIST.pop());while(HIST.length-1<t&&FUT.length)HIST.push(FUT.pop());restoreH(HIST[HIST.length-1]);renderLog()}
@@ -949,6 +952,10 @@ $('aDup').onclick=act(dupSel);
 const togSel=f=>act(()=>{const sl=selList();if(!sl.length)return;const v=!sl[0][f];for(const L of sl)L[f]=v;update()});
 const flipG=(ax)=>act(()=>{const sl=selList();if(!sl.length)return;if(sl.length===1){sl[0][ax==='x'?'fx':'fy']=!sl[0][ax==='x'?'fx':'fy'];update();return}const g=gbox(sl),c=ax==='x'?(g.x0+g.x1)/2:(g.y0+g.y1)/2;
  for(const L of sl){if(ax==='x'){L.x=2*c-L.x;L.fx=!L.fx}else{L.y=2*c-L.y;L.fy=!L.fy}L.rot=-L.rot}update()});
+function syncShape(L){const v=L.shp||'';$('shp').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===v));$('radW').hidden=v!=='round';const r=L.rad==null?15:L.rad;$('rad').value=r;$('radV').textContent=r+'%'}
+$('shp').onclick=e=>{const b=e.target.closest('button');if(!b)return;act(()=>{for(const L of selList()){L.shp=b.dataset.s;if(L.shp==='round'&&L.rad==null)L.rad=15}update()})()};
+$('rad').oninput=()=>{const v=+$('rad').value;for(const L of selList()){L.shp='round';L.rad=v}$('radV').textContent=v+'%';update()};
+$('rad').onchange=()=>{clearTimeout(hT);checkpoint()};
 $('aFH').onclick=flipG('x');$('aFV').onclick=flipG('y');$('gFH').onclick=flipG('x');$('gFV').onclick=flipG('y');$('aLk').onclick=togSel('lock');$('aHd').onclick=togSel('hid');
 const doAlign=e=>{const b=e.target.closest('button');if(!b)return;act(()=>{const sl=selList(),A=area(),R=sl.length>1?gbox(sl):{x0:0,y0:0,x1:A.w,y1:A.h};for(const L of sl){const q=bbox(L);switch(b.dataset.al){case'l':L.x+=R.x0-q.x0;break;case'c':L.x+=(R.x0+R.x1)/2-(q.x0+q.x1)/2;break;case'r':L.x+=R.x1-q.x1;break;case't':L.y+=R.y0-q.y0;break;case'm':L.y+=(R.y0+R.y1)/2-(q.y0+q.y1)/2;break;case'b':L.y+=R.y1-q.y1}}update()})()};
 $('rAll').onclick=()=>{const v=LY.filter(L=>!L.lock&&!L.hid);if(!v.length)return;SELS=new Set(v);SEL=v[v.length-1];update()};
@@ -1453,7 +1460,7 @@ $('qCsv').onclick=async()=>{if(!J.length)return;const q=quote(),c=v=>`"${String(
 const dbAll=st=>new Promise(r=>{try{const q=DB.transaction(st).objectStore(st).getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}});
 const dbPut=(st,v)=>new Promise(r=>{try{const t=DB.transaction(st,'readwrite');t.objectStore(st).put(v);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}});
 const dbDel=(st,id)=>new Promise(r=>{try{const t=DB.transaction(st,'readwrite');t.objectStore(st).delete(id);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}});
-async function serialLayers(arr){const ls=[];for(const L of(arr||LY)){const o={id:L.id,t:L.t,name:L.name,x:L.x,y:L.y,w:L.w,rot:L.rot,txt:L.txt,font:L.font,col:L.col,wt:L.wt,bg:L.bg,crop:L.crop,fx:L.fx,fy:L.fy,hid:L.hid,lock:L.lock};
+async function serialLayers(arr){const ls=[];for(const L of(arr||LY)){const o={id:L.id,t:L.t,name:L.name,x:L.x,y:L.y,w:L.w,rot:L.rot,txt:L.txt,font:L.font,col:L.col,wt:L.wt,bg:L.bg,crop:L.crop,fx:L.fx,fy:L.fy,hid:L.hid,lock:L.lock,shp:L.shp||'',rad:L.rad};
  if(L.t==='img'){if(!L._rb)L._rb=await new Promise(r=>L.raw.toBlob(r,'image/png'));o.raw=L._rb}ls.push(o)}return ls}
 async function deserialLayers(ls){const out=[];for(const o of ls){const L=Object.assign({},o,{aim:null,man:null});if(o.t==='img'){const bm=await createImageBitmap(o.raw),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);L.raw=c;L._rb=o.raw;L.bg=Object.assign(bgDef(),o.bg||{});compose(L)}else L.src=textCanvas(L);L.id=++lid;out.push(L)}return out}
 /* orders */
