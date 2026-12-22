@@ -512,6 +512,7 @@ const ITEMS=[
  {id:'cerrnd',n:'Ceramic coaster, round 14 cm',grp:'Home',sh:'rect',bw:14,bh:14,r:7,deco:'gloss',note:'Glossy white round ceramic coaster. The print is square, the coaster edge trims it. Press 190 to 200°C for 60 to 90 s. Change the size with ✎ Edit.',m:{sub:{w:14.2,h:14.2,full:1}}},
  {id:'rubsq',n:'Rubber coaster, square 9.5 cm',grp:'Home',sh:'rect',bw:9.5,bh:9.5,r:.6,note:'Fabric topped rubber coaster for sublimation. Press 190 to 200°C for 45 to 60 s, light pressure.',m:{sub:{w:9.7,h:9.7,full:1}}},
  {id:'rubrnd',n:'Rubber coaster, round 9.5 cm',grp:'Home',sh:'rect',bw:9.5,bh:9.5,r:4.75,note:'Fabric topped rubber coaster for sublimation. Press 190 to 200°C for 45 to 60 s, light pressure.',m:{sub:{w:9.7,h:9.7,full:1}}},
+ {id:'paperfull',n:'Full paper sheet (A4 or A3)',grp:'Paper',sh:'rect',bw:21,bh:29.7,r:0,note:'A clean design the size of the whole sublimation paper, printed on its own sheet with no margin. The Epson L3252 prints borderless only up to 10 × 15 cm, so on A4 it leaves about 3 mm white at the edges. For edge to edge, print on Legal paper and trim.',m:{sub:{w:21,h:29.7,full:1,fp:1}}},
  {id:'wooda4',n:'Wooden photo board A4',grp:'Photo gifts',sh:'rect',bw:21,bh:29.7,r:.2,deco:'wood',note:'MDF board with a white sublimation coating. On A4 paper the print is 20 × 28.7 cm and leaves a thin white edge. Load A3 paper for edge to edge. Press 190 to 200°C for 60 to 70 s.',m:{sub:{w:21.4,h:30.1,full:1}}},
  {id:'pza5',n:'Jigsaw puzzle A5',grp:'Photo gifts',sh:'rect',bw:14.8,bh:21,r:.15,deco:'puzzle',note:'Sublimation puzzle sheet. Press with the pieces still in the frame, 190 to 200°C for 40 to 60 s.',m:{sub:{w:15.2,h:21.4,full:1}}},
  {id:'pza4',n:'Jigsaw puzzle A4',grp:'Photo gifts',sh:'rect',bw:21,bh:29.7,r:.15,deco:'puzzle',note:'Sublimation puzzle sheet. On A4 paper the print is 20 × 28.7 cm. Load A3 paper for edge to edge. Press 190 to 200°C for 40 to 60 s.',m:{sub:{w:21.4,h:30.1,full:1}}},
@@ -566,6 +567,7 @@ function area(){
   const ad=ST.ad||{},ao=ad[`${it.id}|${ST.fit}|${ST.size}|${pl}`]||ad[`${it.id}|${ST.fit}|*|${pl}`];if(ao){w=ao.w||w;h=ao.h||h;if(ao.top!=null&&pl!=='sleeve')top=col+ao.top}
   const cp=subCap(w,h);w=cp[0];h=cp[1];
   return{capped:cp[2],w,h,mx:cx-w/2,my:top,view,trim:1,wrap:0,hd:0,u,v,pl,app:1,chest,len,mid,col,custom:!!(go.chest||go.len||ao)}}
+ if(sp.fp){const a3=CFG.paper==='A3',w=a3?29.7:21,h=a3?42:29.7;it.bw=w;it.bh=h;const G=geo(it,w,h);return{capped:0,w,h,wrap:0,hd:0,custom:0,full:true,fp:1,whole:false,canWhole:false,trim:false,mx:G.fx+(G.fw-w)/2,my:G.fy+(G.fh-h)/2,view:'front',G}}
  const ov=ST.ov[it.id+'-'+ST.m];let w=ov?ov[0]:sp.w,h=ov?ov[1]:sp.h;
   const cp=subCap(w,h);w=cp[0];h=cp[1];const G=geo(it,w,h),canWhole=!sp.wrap&&!it.custom&&(G.fw>w+.4||G.fh>h+.4),whole=ST.whole&&canWhole;if(whole){const c2=subCap(G.fw,G.fh);w=c2[0];h=c2[1];if(c2[2])cp[2]=1}
  return{capped:cp[2],w,h,wrap:!!sp.wrap,hd:sp.wrap?(it.hd!=null?it.hd:sp.hd||0):0,custom:!!((ST.idim||{})[it.id]||ST.ov[it.id+'-'+ST.m]),full:!!sp.full||whole,whole,canWhole,trim:!(ST.m==='sub'&&(sp.wrap||sp.full)),mx:G.fx+(G.fw-w)/2,my:G.fy+(G.fh-h)/2,view:'front',G}}
@@ -638,7 +640,7 @@ function textCanvas(L,fs){fs=Math.round(fs||360);let raw=String(L.txt==null?'':L
   c.width=Math.max(4,Math.ceil(x1-x0+2*pad));c.height=Math.max(4,Math.ceil(y1-y0+2*pad));x=c.getContext('2d');prep(x);if(arab)x.direction='rtl',x.textAlign='left';
   paint(x,stroke=>LS.forEach(o=>{if(o.t)drawLine(x,o.t,o.bx-x0+pad,o.by-y0+pad,stroke)}))}
  c._fs=fs;return c}
-function fitNew(L,f){const A=area(),asp=L.src.width/L.src.height;L.w=Math.min(A.w*f,A.h*f*asp);L.x=A.w/2;L.y=A.h/2}
+function fitNew(L,f){const A=area(),asp=L.src.width/L.src.height;L.w=A.fp&&L.t==='img'&&!LY.some(q=>q!==L&&q.t==='img'&&q.name!=='Sample logo')?Math.max(A.w,A.h*asp):Math.min(A.w*f,A.h*f*asp);L.x=A.w/2;L.y=A.h/2}
 function addImg(src,name,opt){opt=opt||{};if(name!=='Sample logo')logEv('design',`Uploaded ${name}`,'design');const sc=Math.min(1,(opt.max||3000)/Math.max(src.width,src.height)),c=document.createElement('canvas');c.width=Math.round(src.width*sc);c.height=Math.round(src.height*sc);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
  const L={id:++lid,t:'img',name,raw:c,rot:0,bg:bgDef(),aim:null,man:null};compose(L);fitNew(L,.8);if(!opt.quiet&&name!=='Sample logo'){try{const k=bgKind(c);if(k)setTimeout(()=>toast(`${name} is not transparent: it has a ${k==='checker'?'fake checkerboard':'white'} background that would print${ST.m==='sub'?'':' as a white box on film'}.`,'mid','Remove it',()=>cleanLayer(L)),400)}catch(_){}}if(opt.w){const A0=area(),fw=L.w;L.w=opt.w;if(L.w>A0.w+1e-3||lh(L)>A0.h+1e-3){L.w=fw;fitNew(L,1)}}LY.push(L);SEL=L;update();if(opt.quiet)return;
  const d=Math.round(dpiOf(L));if(d<150&&name!=='Sample logo'){const sw=L.src.width/200*2.54;alarm(`${name} is only ${L.src.width} × ${L.src.height} px. At ${f1(L.w)} cm wide it prints at ${d} DPI and will look blurry or pixelated. It stays sharp up to about ${f1(sw)} cm wide. For bigger prints, ask the client for a larger file or a vector logo (AI, PDF, SVG, EPS).`,`Resize to ${f1(sw)} cm`,'Keep this size',()=>{L.w=sw;update()})}}
@@ -855,7 +857,7 @@ function warns(){const A=area(),w=[];if(!LY.length)w.push(['','Upload a logo or 
    else if(d<240)w.push(['mid',`${n} prints at ${d} DPI. Acceptable, 300 DPI is ideal.`])}
   const b=bbox(L);if(b.x0<-.02||b.y0<-.02||b.x1>A.w+.02||b.y1>A.h+.02)w.push(['bad',`${n} goes outside the print area and will be cut off.`]);
   else if(A.hd&&(b.x0<A.hd/2||b.x1>A.w-A.hd/2))w.push(['bad',`${n} runs into the handle zone.`])}
- if(!A.trim){const Pf=prof(ST.m),uw=Pf.W-2*Pf.M,uh=Pf.H-2*Pf.M;if(!((A.w<=uw+1e-6&&A.h<=uh+1e-6)||(A.h<=uw+1e-6&&A.w<=uh+1e-6)))w.push(['bad',`This print (${f1(A.w)} × ${f1(A.h)} cm) is bigger than the ${ST.m==='sub'?CFG.paper:Pf.W+' × '+Pf.H+' cm'} sheet.`])}
+ if(!A.trim&&!A.fp){const Pf=prof(ST.m),uw=Pf.W-2*Pf.M,uh=Pf.H-2*Pf.M;if(!((A.w<=uw+1e-6&&A.h<=uh+1e-6)||(A.h<=uw+1e-6&&A.w<=uh+1e-6)))w.push(['bad',`This print (${f1(A.w)} × ${f1(A.h)} cm) is bigger than the ${ST.m==='sub'?CFG.paper:Pf.W+' × '+Pf.H+' cm'} sheet.`])}
  if(A.capped)w.push(['mid',`Print area kept to ${f1(A.w)} × ${f1(A.h)} cm so it fits your ${CFG.paper==='A3'?'A3':'A4'} sublimation paper. Change the paper at the top if you load bigger sheets.`]);
  {const it=item();if(it.sh==='lanyard'){if(ST.m==='sub'&&lum(ST.col)<.85)w.push(['mid','Sublimation only shows on white or very light polyester lanyards. For coloured lanyards use DTF.']);if(!w.length)w.push(['ok',`Ready. Add 2 strips per lanyard (one per side), so 100 lanyards = 200 strips.`])}}
  if(!w.length)w.push(['ok',`Ready to add. ${f1(A.w)} × ${f1(A.h)} cm, ${MT[ST.m].n}${ST.m==='sub'?', mirrored on export':''}.`]);
@@ -1035,13 +1037,13 @@ function cut(b,r){const o=[],E=1e-9;for(const f of b.fr){if(r.x>=f.x+f.w-E||r.x+
  if(r.y>f.y+E)o.push({x:f.x,y:f.y,w:f.w,h:r.y-f.y});if(r.y+r.h<f.y+f.h-E)o.push({x:f.x,y:r.y+r.h,w:f.w,h:f.y+f.h-r.y-r.h})}
  const same=(a,c)=>Math.abs(a.x-c.x)<1e-6&&Math.abs(a.y-c.y)<1e-6&&Math.abs(a.w-c.w)<1e-6&&Math.abs(a.h-c.h)<1e-6;
  b.fr=o.filter((a,i)=>!o.some((c,j)=>j!==i&&a.x>=c.x-1e-6&&a.y>=c.y-1e-6&&a.x+a.w<=c.x+c.w+1e-6&&a.y+a.h<=c.y+c.h+1e-6&&(j<i||!same(a,c))))}
-function pack(list,Pf){const UW=Pf.W-2*Pf.M,UH=Pf.H-2*Pf.M;let bins=[],skip=0;const O=(ST.lay&&ST.lay[Pf.m])||{},auto=[],nb=()=>({pl:[],fr:[{x:0,y:0,w:UW+Pf.G,h:UH+Pf.G}],man:0});
+function pack(list,Pf){const UW=Pf.W-2*Pf.M,UH=Pf.H-2*Pf.M;let bins=[],skip=0;const fpb=[];if(Pf.m==='sub'){list=list.filter(it=>{const e=it.e||it;if(!e.fp)return true;fpb.push({pl:[{e,k:it.k,x:-Pf.M,y:-Pf.M,w:e.w,h:e.h,rot:false,fp:1}],fr:[],man:1,fp:1});return false})}const O=(ST.lay&&ST.lay[Pf.m])||{},auto=[],nb=()=>({pl:[],fr:[{x:0,y:0,w:UW+Pf.G,h:UH+Pf.G}],man:0});
  for(const it of list){const o=it.k&&O[it.k];if(!o){auto.push(it);continue}const e=it.e,pw=o.r?e.h:e.w,ph=o.r?e.w:e.h;if(o.x<-1e-6||o.y<-1e-6||o.x+pw>UW+1e-6||o.y+ph>UH+1e-6||o.s>40){auto.push(it);continue}
   while(bins.length<=o.s)bins.push(nb());const b=bins[o.s];b.pl.push({e,k:it.k,x:o.x,y:o.y,w:pw,h:ph,rot:!!o.r,man:1});b.man=1;cut(b,{x:o.x,y:o.y,w:pw+Pf.G,h:ph+Pf.G})}
  for(const it of auto){const e=it.e||it,w=e.w+Pf.G,h=e.h+Pf.G;let p=null,b=null;for(const c of bins){p=fit(c,w,h);if(p){b=c;break}}
   if(!p){b=nb();p=fit(b,w,h);if(!p){skip++;continue}bins.push(b)}
   b.pl.push({e,k:it.k,x:p.x,y:p.y,w:p.w-Pf.G,h:p.h-Pf.G,rot:p.rot});cut(b,p)}
- bins=bins.filter(b=>b.pl.length);
+ bins=fpb.concat(bins.filter(b=>b.pl.length));
  for(const b of bins){const mx=Math.max(...b.pl.map(p=>p.x+p.w)),my=Math.max(...b.pl.map(p=>p.y+p.h));b.ox=Pf.film||b.man?Pf.M:Pf.M+(UW-mx)/2;b.len=Pf.trim&&b===bins[bins.length-1]?Math.min(Pf.H,Math.round((my+2*Pf.M)*10)/10):Pf.H}
  bins.skip=skip;return bins}
 function labelCanvas(t,hcm,k){const c=document.createElement('canvas'),x=c.getContext('2d'),f=`600 ${Math.round(hcm*k)}px "Inter Tight",sans-serif`;x.font=f;c.width=Math.max(2,Math.ceil(x.measureText(t).width)+4);c.height=Math.ceil(hcm*k*1.3);x.font=f;x.fillStyle='#666';x.textBaseline='top';x.fillText(t,2,0);return c}
@@ -1051,7 +1053,7 @@ function composeSheet(b,Pf,k,white){const c=document.createElement('canvas');c.w
 function drawSheet(x,b,Pf,k,src){
  for(const p of b.pl){const X=b.ox+p.x,Y=Pf.M+p.y,im=(src&&src.get(p.e.id))||IMG.get(p.e.id);x.save();if(p.rot){x.translate((X+p.w)*k,Y*k);x.rotate(Math.PI/2)}else x.translate(X*k,Y*k);
   if(Pf.mirror){x.translate(p.e.w*k,0);x.scale(-1,1)}if(im)x.drawImage(im,0,0,p.e.w*k,p.e.h*k);x.restore();
-  if(Pf.marks){x.strokeStyle='#999';x.lineWidth=Math.max(1,.02*k);x.beginPath();for(const[px,py,sx,sy]of[[X,Y,-1,-1],[X+p.w,Y,1,-1],[X,Y+p.h,-1,1],[X+p.w,Y+p.h,1,1]]){x.moveTo((px+sx*.05)*k,py*k);x.lineTo((px+sx*.22)*k,py*k);x.moveTo(px*k,(py+sy*.05)*k);x.lineTo(px*k,(py+sy*.22)*k)}x.stroke()}
+  if(Pf.marks&&!p.fp){x.strokeStyle='#999';x.lineWidth=Math.max(1,.02*k);x.beginPath();for(const[px,py,sx,sy]of[[X,Y,-1,-1],[X+p.w,Y,1,-1],[X,Y+p.h,-1,1],[X+p.w,Y+p.h,1,1]]){x.moveTo((px+sx*.05)*k,py*k);x.lineTo((px+sx*.22)*k,py*k);x.moveTo(px*k,(py+sy*.05)*k);x.lineTo(px*k,(py+sy*.22)*k)}x.stroke()}
   if(Pf.labels&&p.e.label&&p.w>1){const lc=labelCanvas(p.e.label,.2,k),lw=Math.min(lc.width,(p.w-.3)*k);x.drawImage(lc,(X+.25)*k,(Y+p.h+.1)*k,lw,lc.height*lw/lc.width)}}}
 
 /* jobs: UI */
@@ -1060,7 +1062,7 @@ const ov0=(b,sp)=>!!(b&&sp&&b.pl.some(q=>q!==sp&&q.x<sp.x+sp.w-1e-3&&q.x+q.w>sp.
 function syncSBar(sp,ov){const on=!!sp;for(const id of['sRot','sDup','sDel','sEdit','sMv'])$(id).disabled=!on;const O=(ST.lay||{})[ST.jt]||{};$('sReset').hidden=!Object.keys(O).length;
  $('sSelT').textContent=on?`${sp.e.name}, ${f1(sp.w)} × ${f1(sp.h)} cm${ov?'. Overlaps another print, move it':''}. Drag to move, arrow keys to nudge.`:'Click a print on the sheet to move, rotate, copy or remove it.';$('sSelT').style.color=ov?'#ff8a98':''}
 function freezeBin(m,b,si){const O=LAY(m),sh=b.man?0:b.ox-SHV.Pf.M;for(const p of b.pl)if(!O[p.k])O[p.k]={s:si,x:+(p.x+sh).toFixed(3),y:+p.y.toFixed(3),r:!!p.rot}}
-function pickPiece(ev){if(!SHV||!SHV.b)return null;const r=$('sh').getBoundingClientRect(),cx=(ev.clientX-r.left)/SHV.kk,cy=(ev.clientY-r.top)/SHV.kk,{b,Pf}=SHV;for(let i=b.pl.length-1;i>=0;i--){const p=b.pl[i],X=b.ox+p.x,Y=Pf.M+p.y;if(cx>=X&&cx<=X+p.w&&cy>=Y&&cy<=Y+p.h)return{p,cx,cy}}return{p:null,cx,cy}}
+function pickPiece(ev){if(!SHV||!SHV.b)return null;const r=$('sh').getBoundingClientRect(),cx=(ev.clientX-r.left)/SHV.kk,cy=(ev.clientY-r.top)/SHV.kk,{b,Pf}=SHV;for(let i=b.pl.length-1;i>=0;i--){const p=b.pl[i],X=b.ox+p.x,Y=Pf.M+p.y;if(p.fp)continue;if(cx>=X&&cx<=X+p.w&&cy>=Y&&cy<=Y+p.h)return{p,cx,cy}}return{p:null,cx,cy}}
 function shAfter(){saveST();drawJobs();if(window.__biz)renderQuote()}
 function drawJobs(){setTimeout(syncX,0);for(const e of J)if(!IMG.has(e.id)&&e.blob&&!PEND.has(e.id)){PEND.add(e.id);createImageBitmap(e.blob).then(b=>{IMG.set(e.id,b);PEND.delete(e.id);drawJobs()}).catch(()=>PEND.delete(e.id))}{const n=J.reduce((a,e)=>a+e.qty,0);$('wsN').hidden=!n;$('wsN').textContent=n}if(window.__biz)setTimeout(renderQuote,0);$('mirC').checked=mirOf(ST.jt);$('cutC').checked=ST.jt==='sub'?!!CFG.marks:!!CFG.filmL;$('cutL').textContent=ST.jt==='sub'?'Cut marks and names':'Names under each print';$('mirH').textContent=ST.jt==='sub'?'(needed for sublimation)':'(only if your shop asks)';const m=ST.jt,Pf=prof(m),list=J.filter(e=>e.m===m);BINS[m]=pack(pieces(m),Pf);const bins=BINS[m];if(SSK&&SSK.m===m){const si=bins.findIndex(bb=>bb.pl.some(q=>q.k===SSK.k));if(si>=0)SHI[m]=si;else if(!SDRAG)SSK=null}SHI[m]=Math.min(SHI[m],Math.max(0,bins.length-1));
  $('jtabs').innerHTML=['sub','dtf','uv'].map(k=>{const n=J.filter(e=>e.m===k).reduce((a,e)=>a+e.qty,0);return`<button data-v="${k}" aria-pressed="${k===m}">${MT[k].n}${n?` (${n})`:''}</button>`}).join('');
@@ -1127,7 +1129,7 @@ $('jl').onclick=e=>{const b=e.target.closest('button'),r=e.target.closest('.qr')
  if(b.dataset.a==='x'||it.qty<1){logEv('job',`Removed ${it.name} (${f1(it.w)} × ${f1(it.h)} cm) from the job`,'sheets',{type:'jobs',list:[Object.assign({},it,{qty:Math.max(1,it.qty)})]});J=J.filter(q=>q!==it);const u=URLS.get(it.id);if(u){URL.revokeObjectURL(u);URLS.delete(it.id)}}saveJ();drawJobs()};
 async function makeJob(qty,label){const A=area(),meta={m:ST.m,name:item().n,det:detail(A),item:ST.item,fit:ST.fit,size:ST.size};if(!LY.length){$('addMsg').textContent='Add a logo or text first.';return null}
  let JK=600/2.54;if(A.w*A.h*JK*JK>40e6)JK=CM;const c=designCanvas(A,JK);let out=c,w=A.w,h=A.h,ox0=0,oy0=0;
- const doTrim=A.trim||(ST.tight!==false&&!(ST.bg&&ST.m==='sub'));
+ const doTrim=!A.fp&&(A.trim||(ST.tight!==false&&!(ST.bg&&ST.m==='sub')));
  if(doTrim){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
   for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>8){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
   if(x1<0){$('addMsg').textContent='The design is outside the print area.';return null}
@@ -1136,7 +1138,7 @@ async function makeJob(qty,label){const A=area(),meta={m:ST.m,name:item().n,det:
  if(A.app&&A.pl!=='sleeve'){const top=A.my+oy0-A.col,cx=A.mx+ox0+w/2-A.mid,side=(cx>0)!==(A.view==='back')?"wearer's left":"wearer's right";meta.det+=`, top ${f1(top)} cm below collar, ${Math.abs(cx)<.3?'centred':`${f1(Math.abs(cx))} cm to ${side}`}`}
  const blob=await new Promise(r=>out.toBlob(r,'image/png'));
  let ly=null;try{ly=await serialLayers()}catch(_){}
- const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...meta,w:+w.toFixed(3),h:+h.toFixed(3),qty,label,blob,ly,st:{m:ST.m,item:ST.item,fit:ST.fit,size:ST.size,pl:ST.pl,col:ST.col,whole:ST.whole}};IMG.set(e.id,out);J.push(e);return e}
+ const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...meta,w:+w.toFixed(3),h:+h.toFixed(3),fp:A.fp&&ST.m==='sub'?1:0,qty,label,blob,ly,st:{m:ST.m,item:ST.item,fit:ST.fit,size:ST.size,pl:ST.pl,col:ST.col,whole:ST.whole}};IMG.set(e.id,out);J.push(e);return e}
 $('bAdd').onclick=()=>{const low=LY.filter(L=>dpiOf(L)<150);if(low.length)alarm(`${low.map(L=>`${L.name} (${Math.round(dpiOf(L))} DPI)`).join(', ')} will print blurry. Add to the job anyway?`,'Add anyway','Go back',doAdd);else doAdd()};
 let EDJ=null;
 function setEdit(id){EDJ=id;const on=!!id;$('tCan').hidden=!on;$('tAdd').textContent=on?'Update job':'+ Add to job';$('bAdd').textContent=on?'Update this job':'Add to job sheet';document.body.classList.toggle('editing',on)}
@@ -1150,7 +1152,7 @@ async function doAdd(){const q=Math.max(1,Math.min(999,parseInt($('aq').value)||
   setEdit(null);$('al').value='';$('aq').value=1;ST.jt=e.m;saveJ();drawJobs();logEv('job',`Updated ${e.name} in the job`,'sheets');toast(`Job updated: ${e.qty} × ${e.name} (${f1(e.w)} × ${f1(e.h)} cm)`,'','View sheets',()=>showWS('sheets'));return}
  $('al').value='';$('aq').value=1;ST.jt=e.m;saveJ();drawJobs();snapLy().then(d=>logEv('job',`Added ${q} × ${e.name} (${MT[e.m].n}, ${f1(e.w)} × ${f1(e.h)} cm${e.label?', '+e.label:''}) to the job. Click to reopen this design`,'sheets',d));$('addMsg').textContent=`Added ${q} × ${e.name} at ${f1(e.w)} × ${f1(e.h)} cm.`;
  let sw='';
- {const Pf=prof(e.m),uw=Pf.W-2*Pf.M,uh=Pf.H-2*Pf.M,fits=(e.w<=uw&&e.h<=uh)||(e.h<=uw&&e.w<=uh),sh=e.m==='sub'?CFG.paper:`${f1(Pf.W)} × ${f1(Pf.H)} cm`;
+ {const Pf=prof(e.m),uw=Pf.W-2*Pf.M,uh=Pf.H-2*Pf.M,fits=e.fp||(e.w<=uw&&e.h<=uh)||(e.h<=uw&&e.w<=uh),sh=e.m==='sub'?CFG.paper:`${f1(Pf.W)} × ${f1(Pf.H)} cm`;
   toast(fits?`Added ${q} × ${e.name} (${f1(e.w)} × ${f1(e.h)} cm) to Job sheets.${sw}`:`Added, but ${f1(e.w)} × ${f1(e.h)} cm does not fit the ${sh} sheet. Change the sheet size in Job sheets`,fits?'':'bad','View sheets',()=>showWS('sheets'))}}
 $('bFill').onclick=async()=>{if(ST.jt!==ST.m){$('dlMsg').textContent=`Switch the method to ${MT[ST.jt].n} to fill this sheet.`;return}
  const Pf=prof(ST.m),before=pack(pieces(ST.m),Pf).length,lens=Pf.fixed?0:pack(pieces(ST.m),Pf).reduce((a,c)=>a+c.len,0),e=await makeJob(1,$('al').value.trim());if(!e)return;
@@ -1183,7 +1185,7 @@ async function sheetPdf(bins,Pf){const pdf=PDF(),cat=pdf.id(),pages=pdf.id(),inf
   for(const p of b.pl){const id=await addImg(p.e.id,IMG.get(p.e.id));used.add(id);const X=(b.ox+p.x)*PT,Y=(Pf.M+p.y)*PT,iw=p.e.w*PT,ih=p.e.h*PT;let m;
    if(!p.rot)m=Pf.mirror?[-iw,0,0,ih,X+iw,Hp-Y-ih]:[iw,0,0,ih,X,Hp-Y-ih];else{const bw=ih,bh=iw,yT=Hp-Y,yB=yT-bh;m=Pf.mirror?[0,bh,bw,0,X,yB]:[0,-bh,bw,0,X,yT]}
    c+=`q ${m.map(n3).join(' ')} cm /I${id} Do Q\n`;
-   if(Pf.marks){const x0=X,x1=X+p.w*PT,y0=Hp-Y,y1=Hp-Y-p.h*PT,a=.05*PT,l=.22*PT;c+='q 0.6 G 0.5 w ';for(const[px,py,sx,sy]of[[x0,y0,-1,1],[x1,y0,1,1],[x0,y1,-1,-1],[x1,y1,1,-1]])c+=`${n3(px+sx*a)} ${n3(py)} m ${n3(px+sx*l)} ${n3(py)} l ${n3(px)} ${n3(py+sy*a)} m ${n3(px)} ${n3(py+sy*l)} l `;c+='S Q\n'}
+   if(Pf.marks&&!p.fp){const x0=X,x1=X+p.w*PT,y0=Hp-Y,y1=Hp-Y-p.h*PT,a=.05*PT,l=.22*PT;c+='q 0.6 G 0.5 w ';for(const[px,py,sx,sy]of[[x0,y0,-1,1],[x1,y0,1,1],[x0,y1,-1,-1],[x1,y1,1,-1]])c+=`${n3(px+sx*a)} ${n3(py)} m ${n3(px+sx*l)} ${n3(py)} l ${n3(px)} ${n3(py+sy*a)} m ${n3(px)} ${n3(py+sy*l)} l `;c+='S Q\n'}
    if(Pf.labels&&p.e.label&&p.w>1){const lc=labelCanvas(p.e.label,.2,CM),lid2=await addImg('L:'+p.e.label,lc);used.add(lid2);const lw=Math.min(lc.width/CM,p.w-.3)*PT,lhh=lw*lc.height/lc.width;c+=`q ${n3(lw)} 0 0 ${n3(lhh)} ${n3(X+.25*PT)} ${n3(Hp-Y-p.h*PT-.1*PT-lhh)} cm /I${lid2} Do Q\n`}}
   if(CFG.frame!==false)c=`q /GSf gs 1 1 1 rg 0 0 ${n3(Wp)} ${n3(Hp)} re f Q\n`+c;
   const cid=pdf.id(),pid=pdf.id();pdf.put(cid,'',new TextEncoder().encode(c));
