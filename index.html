@@ -128,6 +128,7 @@ select option,select optgroup{background:#111;color:#ededed}
   <div id="dimBox" class="two">
     <div><p class="lab"><label for="cw">Print width (cm)</label></p><input type="number" id="cw" step="0.1" min="1"></div>
     <div><p class="lab"><label for="ch">Print height (cm)</label></p><input type="number" id="ch" step="0.1" min="1"></div>
+    <div id="cuBox" style="grid-column:1/-1;display:grid;gap:8px"><p class="hint" id="cuHint" style="margin:0"></p><div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn alt" id="cuW" style="flex:1">Height from image</button><button class="btn alt" id="cuFit" style="flex:1">Fit image to size</button></div></div>
   </div>
   <div><p class="lab">Item colour</p><div class="sw" id="col"></div></div>
   <label class="ck"><input type="checkbox" id="meas">Show item measurements</label>
@@ -224,6 +225,8 @@ input[type=range]{width:100%;accent-color:#ecebe7}
   </div>
         <div class="dpi" id="dpiB"></div>
     <div class="two"><div><p class="lab"><label for="pw">Width cm</label></p><input type="number" id="pw" step="0.1" min="0.3"></div><div><p class="lab"><label for="ph">Height cm</label></p><input type="number" id="ph" step="0.1" min="0.3"></div></div>
+    <div class="row" style="flex-wrap:nowrap;gap:6px;margin-top:-2px"><button class="btn alt" id="pLock" style="flex:1" aria-pressed="true">Keep proportions</button><button class="btn alt" id="pOrig" style="flex:1" hidden>Original shape</button></div>
+    <p class="hint" id="pLockH" style="margin:0" hidden>Free size: width and height change separately, so the image stretches to the exact size you type.</p>
     <div class="two"><div><p class="lab"><label for="px">From left cm</label></p><input type="number" id="px" step="0.1"></div><div><p class="lab"><label for="py">From top cm</label></p><input type="number" id="py" step="0.1"></div></div>
     <div><p class="lab"><label for="prN">Rotation (degrees)</label></p><div class="row" style="flex-wrap:nowrap;align-items:center"><input type="range" id="pr" min="-180" max="180" step="1" aria-label="Rotation slider" style="flex:1"><input type="number" id="prN" min="-360" max="360" step="0.5" style="width:96px;flex:none"></div></div>
     <div class="g4"><button id="aCH" title="Centre horizontally">Centre ↔</button><button id="aCV" title="Centre vertically">Centre ↕</button><button id="aFit">Fit area</button><button id="aDup">Copy</button></div>
@@ -430,6 +433,10 @@ textarea{width:100%;min-height:160px;padding:10px 12px;border-radius:2px;border:
 <div class="modal" id="set" hidden role="dialog" aria-modal="true" aria-labelledby="setH">
   <div class="pan">
     <h2 id="setH">Settings</h2>
+    <fieldset id="verF"><legend>Version and updates</legend>
+      <div class="vtop"><div><p class="vnum" id="verNum"></p><p class="hint" id="verChk" style="margin:0">Checking the online version…</p></div><button class="btn alt" id="verBtn">Check again</button></div>
+      <details id="verLog"><summary>All updates</summary><ol class="vlog" id="verList"></ol></details>
+    </fieldset>
     <fieldset><legend>Sublimation paper</legend>
       <div class="two"><div><p class="lab"><label for="sPaper">Paper</label></p><select id="sPaper"><option value="A4">A4 (Epson L3252)</option><option value="A3">A3</option></select></div><div></div></div>
       <label class="ck"><input type="checkbox" id="sMarks">Cut marks and names on paper</label>
@@ -522,7 +529,7 @@ const ITEMS=[
  {id:'lan20',n:'ID lanyard 2 cm wide',grp:'Events and ID',sh:'lanyard',lw:2,note:'90 cm lanyard, about 40 cm printed on each side. Print 2 strips per lanyard (one per side). Sublimation: white polyester only, print on A3, full bleed. DTF: any lanyard colour.',m:{sub:{w:40,h:2.4,full:1},dtf:[40,1.6]}},
  {id:'lan25',n:'ID lanyard 2.5 cm wide',grp:'Events and ID',sh:'lanyard',lw:2.5,note:'90 cm lanyard, about 40 cm printed on each side. Print 2 strips per lanyard (one per side). Sublimation: white polyester only, print on A3, full bleed. DTF: any lanyard colour.',m:{sub:{w:40,h:2.9,full:1},dtf:[40,2.1]}},
  {id:'lan15',n:'ID lanyard 1.5 cm wide',grp:'Events and ID',sh:'lanyard',lw:1.5,note:'90 cm lanyard, about 40 cm printed on each side. Print 2 strips per lanyard (one per side). Sublimation: white polyester only, print on A3, full bleed. DTF: any lanyard colour.',m:{sub:{w:40,h:1.9,full:1},dtf:[40,1.1]}},
- {id:'custom',n:'Custom size',grp:'Other',sh:'rect',custom:1,m:{sub:{w:10,h:10},dtf:[10,10],uv:[10,10]}}];
+ {id:'custom',n:'Custom size (any width × height)',grp:'Custom size',sh:'rect',custom:1,m:{sub:{w:10,h:10,full:1},dtf:[10,10],uv:[10,10]}}];
 const P={teeF:'M62 4Q90 30 118 4L150 12L180 48L160 62L140 50L140 140L40 140L40 50L20 62L0 48L30 12Z',teeB:'M62 4Q90 14 118 4L150 12L180 48L160 62L140 50L140 140L40 140L40 50L20 62L0 48L30 12Z',
  poloF:'M62 4Q90 20 118 4L150 12L180 48L160 62L140 50L140 140L40 140L40 50L20 62L0 48L30 12Z',poloC:'M62 4L76 22L90 12L104 22L118 4',placket:'M90 14L90 44',
  hoodF:'M62 4Q90 30 118 4L150 12L176 132L158 136L140 62L140 150L40 150L40 62L22 136L4 132L30 12Z',hoodB:'M62 4Q90 14 118 4L150 12L176 132L158 136L140 62L140 150L40 150L40 62L22 136L4 132L30 12Z',
@@ -578,7 +585,7 @@ const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16&255)*.299+(n>>8&255)
 const shade=(h,a)=>{const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v+(a<0?v*a:(255-v)*a))));return`rgb(${f(n>>16&255)},${f(n>>8&255)},${f(n&255)})`};
 
 /* layers */
-const lh=L=>L.w*L.src.height/L.src.width,dpiOf=L=>L.t==='img'?L.src.width/(L.w/2.54):999,lvl=d=>d<150?'bad':d<240?'mid':'ok';
+const lh=L=>L.w*L.src.height/L.src.width*(L.sy||1),dpiOf=L=>L.t==='img'?Math.min(L.src.width/(L.w/2.54),L.src.height/(lh(L)/2.54)):999,lvl=d=>d<150?'bad':d<240?'mid':'ok';
 function corners(L){const a=L.rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a),w=L.w/2,h=lh(L)/2;return[[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>[L.x+x*c-y*s,L.y+x*s+y*c])}
 function bbox(L){const p=corners(L),xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);return{x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}}
 const bgDef=()=>({mode:null,tol:12,inside:false,key:null,choke:0,feather:1,defringe:true,hard:false});
@@ -642,7 +649,7 @@ function textCanvas(L,fs){fs=Math.round(fs||360);let raw=String(L.txt==null?'':L
   c.width=Math.max(4,Math.ceil(x1-x0+2*pad));c.height=Math.max(4,Math.ceil(y1-y0+2*pad));x=c.getContext('2d');prep(x);if(arab)x.direction='rtl',x.textAlign='left';
   paint(x,stroke=>LS.forEach(o=>{if(o.t)drawLine(x,o.t,o.bx-x0+pad,o.by-y0+pad,stroke)}))}
  c._fs=fs;return c}
-function fitNew(L,f){const A=area(),asp=L.src.width/L.src.height;L.w=A.fp&&L.t==='img'&&!LY.some(q=>q!==L&&q.t==='img'&&q.name!=='Sample logo')?Math.max(A.w,A.h*asp):Math.min(A.w*f,A.h*f*asp);L.x=A.w/2;L.y=A.h/2}
+function fitNew(L,f){const A=area(),asp=L.src.width/L.src.height;if(item().custom&&L.t==='img')f=1;L.w=A.fp&&L.t==='img'&&!LY.some(q=>q!==L&&q.t==='img'&&q.name!=='Sample logo')?Math.max(A.w,A.h*asp):Math.min(A.w*f,A.h*f*asp);L.x=A.w/2;L.y=A.h/2}
 function addImg(src,name,opt){opt=opt||{};if(name!=='Sample logo')logEv('design',`Uploaded ${name}`,'design');const sc=Math.min(1,(opt.max||3000)/Math.max(src.width,src.height)),c=document.createElement('canvas');c.width=Math.round(src.width*sc);c.height=Math.round(src.height*sc);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
  const L={id:++lid,t:'img',name,raw:c,rot:0,bg:bgDef(),aim:null,man:null};compose(L);fitNew(L,.8);if(!opt.quiet&&name!=='Sample logo'){try{const k=bgKind(c);if(k)setTimeout(()=>toast(`${name} is not transparent: it has a ${k==='checker'?'fake checkerboard':'white'} background that would print${ST.m==='sub'?'':' as a white box on film'}.`,'mid','Remove it',()=>cleanLayer(L)),400)}catch(_){}}if(opt.w){const A0=area(),fw=L.w;L.w=opt.w;if(L.w>A0.w+1e-3||lh(L)>A0.h+1e-3){L.w=fw;fitNew(L,1)}}LY.push(L);SEL=L;update();if(opt.quiet)return;
  const d=Math.round(dpiOf(L));if(d<150&&name!=='Sample logo'){const sw=L.src.width/200*2.54;alarm(`${name} is only ${L.src.width} × ${L.src.height} px. At ${f1(L.w)} cm wide it prints at ${d} DPI and will look blurry or pixelated. It stays sharp up to about ${f1(sw)} cm wide. For bigger prints, ask the client for a larger file or a vector logo (AI, PDF, SVG, EPS).`,`Resize to ${f1(sw)} cm`,'Keep this size',()=>{L.w=sw;update()})}}
@@ -734,7 +741,7 @@ ed.addEventListener('pointermove',e=>{HP=pt(e);if(drag&&(drag.m==='c'||drag.m===
  else if(drag.m==='r2'){const u=[drag.d0[0]/drag.len0,drag.d0[1]/drag.len0];if(e.altKey){const t=(p.x-drag.c0[0])*u[0]+(p.y-drag.c0[1])*u[1],s2=Math.max(.05,2*t/drag.len0);L.w=Math.max(.3,drag.w0*s2);L.x=drag.c0[0];L.y=drag.c0[1]}
   else{const t=Math.max(drag.len0*.05,(p.x-drag.an[0])*u[0]+(p.y-drag.an[1])*u[1]);L.w=Math.max(.3,drag.w0*t/drag.len0);const s2=L.w/drag.w0;L.x=drag.an[0]+u[0]*drag.len0*s2/2;L.y=drag.an[1]+u[1]*drag.len0*s2/2}ed.style.cursor=ed.style.cursor||'nwse-resize'}
  else if(drag.m==='rot'){let r=drag.r0+(Math.atan2(p.y-L.y,p.x-L.x)*180/Math.PI-drag.a0);if(e.shiftKey)r=Math.round(r/15)*15;else{const n=Math.round(r/90)*90;if(Math.abs(r-n)<4)r=n}r=((r+180)%360+360)%360-180;L.rot=Math.round(r*10)/10;ed.style.cursor='grabbing'}
- else{const l=loc(L,p),asp=L.src.width/L.src.height;L.w=Math.max(.3,2*Math.max(Math.abs(l.x),Math.abs(l.y)*asp))}update()});
+ else{const l=loc(L,p),asp=L.w/lh(L);L.w=Math.max(.3,2*Math.max(Math.abs(l.x),Math.abs(l.y)*asp))}update()});
 const endDrag=()=>{if(drag){if(drag.m==='box'){const a=drag.p0,b2=drag.p1,X0=Math.min(a.x,b2.x),X1=Math.max(a.x,b2.x),Y0=Math.min(a.y,b2.y),Y1=Math.max(a.y,b2.y);if(X1-X0>.05||Y1-Y0>.05)for(const L of LY){if(L.hid||L.lock)continue;const q=bbox(L);if(q.x1>X0&&q.x0<X1&&q.y1>Y0&&q.y0<Y1){SELS.add(L);SEL=L}}}if(drag.m==='b'){rebuild(drag.L);STK=[]}drag=null;guideL=null;update()}};ed.addEventListener('dblclick',e=>{const L=layerAt(pt(e),6);if(L&&L.t==='txt'){SELS=new Set([L]);SEL=L;update();editText(true)}});
 ed.addEventListener('pointerleave',()=>{HP=null;if(BR.m)update()});ed.addEventListener('pointerup',endDrag);ed.addEventListener('pointercancel',endDrag);
 ed.addEventListener('keydown',e=>{if(!SELS.size)return;const s=e.shiftKey?1:.1,k={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];
@@ -834,13 +841,13 @@ function drawMock(){const cv=$('mock'),bx=$('mkBox'),dpr=devicePixelRatio||1,W=b
 /* panels */
 function syncUI(){const it=item(),A=area(),sp=spec()||{};document.body.dataset.m=ST.m;
  for(const b of $('meth').children)b.setAttribute('aria-pressed',b.dataset.m===ST.m);
- if(syncUI.m!==ST.m){syncUI.m=ST.m;const groups=[...new Set(ITEMS.map(i=>i.grp))];
+ if(syncUI.m!==ST.m){syncUI.m=ST.m;const groups=['Custom size',...new Set(ITEMS.map(i=>i.grp).filter(g=>g!=='Custom size'))];
  $('item').innerHTML=groups.map(g=>{const o=ITEMS.filter(i=>i.grp===g&&i.m[ST.m]);return o.length?`<optgroup label="${g}">${o.map(i=>`<option value="${i.id}">${i.n}</option>`).join('')}</optgroup>`:''}).join('')}$('item').value=it.id;
  $('appBox').hidden=!A.app;
  if(A.app){for(const b of $('fit').children)b.setAttribute('aria-pressed',b.dataset.v===ST.fit);
   $('size').innerHTML=SZ[ST.fit].map(z=>`<button data-v="${z[0]}" aria-pressed="${z[0]===ST.size}">${z[0]}</button>`).join('');
   $('place').innerHTML=it.pl.map(p=>`<button data-v="${p}" aria-pressed="${p===A.pl}">${PLN[p]}</button>`).join('')}
- $('dimBox').hidden=!(it.custom||sp.wrap);$('surfBox').hidden=A.app||!A.canWhole;for(const b of $('surf').children)b.setAttribute('aria-pressed',(b.dataset.v==='1')===!!A.whole);$('meas').checked=ST.meas;
+ $('dimBox').hidden=!(it.custom||sp.wrap);cuSync();$('surfBox').hidden=A.app||!A.canWhole;for(const b of $('surf').children)b.setAttribute('aria-pressed',(b.dataset.v==='1')===!!A.whole);$('meas').checked=ST.meas;
  if(document.activeElement!==$('cw'))$('cw').value=f1(A.w);if(document.activeElement!==$('ch'))$('ch').value=f1(A.h);
  for(const b of $('col').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===ST.col);if(document.activeElement!==$('colC'))$('colC').value=ST.col;
  const G=A.G,dl=A.app?[['Chest, flat',f1(A.chest)+' cm'],['Body length',f1(A.len)+' cm'],['Print top below collar',f1(A.my-A.col)+' cm']]:['mug','tumbler','can','bottle'].includes(it.sh)?[['Diameter',f1(it.d)+' cm'],['Height',f1(it.h)+' cm'],['Around',f1(Math.PI*it.d)+' cm']]:it.sh==='pen'?[['Length','14.0 cm']]:[['Item',`${f1(G.fw)} × ${f1(G.fh)} cm`]];
@@ -850,7 +857,7 @@ function syncUI(){const it=item(),A=area(),sp=spec()||{};document.body.dataset.m
  for(const L of[...SELS])if(!LY.includes(L))SELS.delete(L);if(SEL&&!LY.includes(SEL))SEL=null;if(SEL&&!SELS.has(SEL))SELS=new Set([SEL]);if(!SEL&&SELS.size)SEL=selList().pop()||null;
  $('grp').hidden=!SELS.size;$('alT').textContent=SELS.size>1?'to each other':'to the print area';{const L1=SELS.size===1?SEL:null;if(L1){$('aLk').textContent=L1.lock?'Unlock':'Lock';$('aHd').textContent=L1.hid?'Show':'Hide'}}$('gArr').hidden=SELS.size<2;$('grpT').textContent=SELS.size>1?`${SELS.size} layers selected`:'Selected layer';
  const L=LY.includes(SEL)&&SELS.size===1?SEL:null;$('props').hidden=!L;
- if(L){syncShape(L);const d=Math.round(dpiOf(L)),lv=lvl(d);$('dpiB').className='dpi lv-'+(L.t==='img'?lv:'ok');$('dpiB').innerHTML=L.t==='img'?`<span>${lv==='bad'?'Low resolution':lv==='mid'?'Acceptable resolution':'Sharp'}<br><small>${L.src.width} × ${L.src.height} px</small></span><b>${d} DPI</b>`:'<span>Text is drawn fresh at print size and stays sharp.</span>';const set=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v};set('pw',f1(L.w));set('ph',f1(lh(L)));set('px',f1(L.x-L.w/2));set('py',f1(L.y-lh(L)/2));set('pr',L.rot);set('prN',L.rot);
+ if(L){syncShape(L);const d=Math.round(dpiOf(L)),lv=lvl(d);$('dpiB').className='dpi lv-'+(L.t==='img'?lv:'ok');$('dpiB').innerHTML=L.t==='img'?`<span>${lv==='bad'?'Low resolution':lv==='mid'?'Acceptable resolution':'Sharp'}<br><small>${L.src.width} × ${L.src.height} px</small></span><b>${d} DPI</b>`:'<span>Text is drawn fresh at print size and stays sharp.</span>';const set=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v};set('pw',f1(L.w));set('ph',f1(lh(L)));$('pLock').setAttribute('aria-pressed',!L.free);$('pLock').textContent=L.free?'Free size (unlocked)':'Keep proportions';$('pLockH').hidden=!L.free;$('pOrig').hidden=!(L.sy&&Math.abs(L.sy-1)>.001);set('px',f1(L.x-L.w/2));set('py',f1(L.y-lh(L)/2));set('pr',L.rot);set('prN',L.rot);
   $('pImg').hidden=L.t!=='img';$('pTxt').hidden=L.t!=='txt';$('cropW').hidden=L.t!=='img';$('bCrop').textContent=CROP===L?'Done cropping':'Crop';$('bCrop').setAttribute('aria-pressed',CROP===L);$('bCropR').disabled=!L.crop;if(L.t==='img'){syncBg(L)}else{syncText(L)}}
 }
 function warns(){const A=area(),w=[];if(!LY.length)w.push(['','Upload a logo or add text to start.']);
@@ -865,7 +872,7 @@ function warns(){const A=area(),w=[];if(!LY.length)w.push(['','Upload a logo or 
  if(!w.length)w.push(['ok',`Ready to add. ${f1(A.w)} × ${f1(A.h)} cm, ${MT[ST.m].n}${ST.m==='sub'?', mirrored on export':''}.`]);
  $('warns').innerHTML=w.map(([c,t])=>`<p class="${c}">${esc(t)}</p>`).join('')}
 let HIST=[],FUT=[],hT=0,sidN=0;const SID=new WeakMap(),cid=c=>{if(!c)return 0;if(!SID.has(c))SID.set(c,++sidN);return SID.get(c)};
-function sig(){return JSON.stringify([LY.map(L=>[L.id,+L.x.toFixed(3),+L.y.toFixed(3),+L.w.toFixed(3),L.rot,L.txt,L.font,L.col,L.wt,L.bg,L.crop,L.fx,L.fy,L.hid,L.lock,L.shp,L.rad,L.it,L.up,L.al,L.ls,L.lsp,L.st,L.sc,L.arc,cid(L.src)]),J.map(e=>e.id+':'+e.qty)])}
+function sig(){return JSON.stringify([LY.map(L=>[L.id,+L.x.toFixed(3),+L.y.toFixed(3),+L.w.toFixed(3),L.rot,L.txt,L.font,L.col,L.wt,L.bg,L.crop,L.fx,L.fy,L.hid,L.lock,L.shp,L.rad,L.sy,L.free,L.it,L.up,L.al,L.ls,L.lsp,L.st,L.sc,L.arc,cid(L.src)]),J.map(e=>e.id+':'+e.qty)])}
 const cloneL=L=>Object.assign({},L,{bg:L.bg?Object.assign({},L.bg):L.bg,crop:L.crop?Object.assign({},L.crop):null});
 function checkpoint(){if(drag||mdrag){histSoon();return}const s=sig();if(HIST.length&&HIST[HIST.length-1].sig===s)return;HIST.push({ly:LY.map(cloneL),sels:[...SELS].map(L=>L.id),sel:SEL?SEL.id:null,j:J.map(e=>[e,e.qty]),sig:s,lab:hLabel(HIST[HIST.length-1]),t:Date.now()});if(!$('logD').hidden)renderLog();if(HIST.length>100)HIST.shift();FUT=[];undoUI()}
 function hLabel(p){if(!p)return'Opened the studio';const nm=L=>L.t==='txt'?`text "${String(L.txt||'').slice(0,18)}"`:L.name||'logo',a=new Map(p.ly.map(L=>[L.id,L])),b=new Set(LY.map(L=>L.id));
@@ -925,11 +932,18 @@ function alarm(t,yes,no,onYes,onNo){$('alMsg').textContent=t;$('alYes').textCont
  $('alYes').onclick=()=>{$('alarm').hidden=true;if(onYes)onYes()};$('alNo').onclick=()=>{$('alarm').hidden=true;if(onNo)onNo()}}
 $('col').onclick=e=>{const b=e.target.closest('button');if(b){ST.col=b.dataset.v;update()}};
 $('col').oninput=e=>{if(e.target.id==='colC'){ST.col=e.target.value;update()}};
-for(const id of['cw','ch'])$(id).addEventListener('change',()=>{const it=item(),A=area(),w=Math.max(1,Math.min(150,+$('cw').value||A.w)),h=Math.max(1,Math.min(150,+$('ch').value||A.h));ST.ov[it.id+'-'+ST.m]=[w,h];update()});
+for(const id of['cw','ch'])$(id).addEventListener('change',()=>{const it=item(),A=area(),w=Math.max(1,Math.min(150,+$('cw').value||A.w)),h=Math.max(1,Math.min(150,+$('ch').value||A.h));ST.ov[it.id+'-'+ST.m]=[w,h];if(it.custom)cuFit(true);update();clearTimeout(hT);checkpoint()});
+function cuImg(){const s=SEL&&SEL.t==='img'&&!SEL.hid?SEL:null;if(s)return s;const im=LY.filter(L=>L.t==='img'&&!L.hid);const own=im.filter(L=>L.name!=='Sample logo');return own.length===1?own[0]:im.length===1?im[0]:null}
+function cuFit(quiet){const L=cuImg(),A=area();if(!L){if(!quiet)toast('Select the image to fit first.','bad');return}const asp=L.w/lh(L);L.rot=0;L.w=Math.min(A.w,A.h*asp);L.x=A.w/2;L.y=A.h/2;if(!quiet){update();clearTimeout(hT);checkpoint()}}
+$('cuFit').onclick=()=>cuFit(false);
+$('pLock').onclick=()=>{const ls=selList();if(!ls.length)return;const f=!SEL.free;for(const L of ls)L.free=f;update();clearTimeout(hT);checkpoint();toast(f?'Free size: type any width and height. The image stretches to fit.':'Proportions locked. Width and height change together.')};
+$('pOrig').onclick=()=>{for(const L of selList()){const cx=L.x,cy=L.y;L.sy=1;L.x=cx;L.y=cy}update();clearTimeout(hT);checkpoint()};
+$('cuW').onclick=()=>{const it=item(),L=cuImg(),A=area();if(!L){toast('Upload or select the image first.','bad');return}const asp=L.w/lh(L),w=A.w,h=+(w/asp).toFixed(1);ST.ov[it.id+'-'+ST.m]=[w,Math.max(1,Math.min(150,h))];cuFit(true);update();clearTimeout(hT);checkpoint();toast(`Print size set to ${f1(w)} × ${f1(h)} cm, the same shape as the image.`)};
+function cuSync(){const it=item(),on=!!it.custom;$('cuBox').hidden=!on;if(!on)return;const A=area(),L=cuImg();let t=`Prints at exactly ${f1(A.w)} × ${f1(A.h)} cm.`;if(L){const asp=L.w/lh(L),h=A.w/asp;t+=Math.abs(h-A.h)<.05?' The image has the same shape, so it fills the size exactly.':` Your image at ${f1(A.w)} cm wide is ${f1(h)} cm tall. Press Height from image to match it, or Fit image to size to keep ${f1(A.w)} × ${f1(A.h)} cm with the image fitted inside.`}if(A.capped)t+=' Bigger than the sublimation paper, so it was reduced to fit. Switch the paper to A3 or use DTF.';$('cuHint').textContent=t}
 $('bg').onchange=e=>{ST.bg=e.target.checked;update()};$('bgc').oninput=e=>{ST.bgc=e.target.value;update()};
 $('layers').onclick=e=>{const b=e.target.closest('button');if(b){if(CROP)endCrop();BR.m=null;PICK=false;const hit=LY.find(L=>L.id==b.dataset.id)||null;if(e.shiftKey&&hit){SELS.has(hit)?SELS.delete(hit):SELS.add(hit)}else SELS=new Set(hit?[hit]:[]);SEL=hit;update()}};
 const num=(id,fn)=>$(id).addEventListener('input',()=>{const v=parseFloat($(id).value);if(SEL&&!isNaN(v)){fn(SEL,v);update()}});
-num('pw',(L,v)=>{const cx=L.x;L.w=Math.max(.3,v);L.x=cx});num('ph',(L,v)=>{L.w=Math.max(.3,v*L.src.width/L.src.height)});
+num('pw',(L,v)=>{const cx=L.x,h0=lh(L);L.w=Math.max(.3,v);L.x=cx;if(L.free)L.sy=h0/(L.w*L.src.height/L.src.width)});num('ph',(L,v)=>{v=Math.max(.3,v);if(L.free)L.sy=v/(L.w*L.src.height/L.src.width);else L.w=Math.max(.3,v*L.w/lh(L))});
 num('px',(L,v)=>{L.x=v+L.w/2});num('py',(L,v)=>{L.y=v+lh(L)/2});num('pr',(L,v)=>{L.rot=v});num('prN',(L,v)=>{v=((v%360)+540)%360-180;L.rot=Math.round(v*10)/10});
 const retext=(L0)=>{const L=L0||SEL;if(!L||L.t!=='txt')return;const o=L.src,k=L.w/(o.width/(o._fs||360));L.src=textCanvas(L);L.w=Math.max(.3,L.src.width/(L.src._fs||360)*k);const A=area(),sc=Math.min(1,A.w*.98/L.w,A.h*.98/lh(L));if(sc<1)L.w*=sc;update()};
 $('tTxt').addEventListener('input',e=>{if(SEL&&SEL.t==='txt'){SEL.txt=e.target.value;retext()}});
@@ -1131,7 +1145,7 @@ $('jl').onclick=e=>{const b=e.target.closest('button'),r=e.target.closest('.qr')
  if(b.dataset.a==='x'||it.qty<1){logEv('job',`Removed ${it.name} (${f1(it.w)} × ${f1(it.h)} cm) from the job`,'sheets',{type:'jobs',list:[Object.assign({},it,{qty:Math.max(1,it.qty)})]});J=J.filter(q=>q!==it);const u=URLS.get(it.id);if(u){URL.revokeObjectURL(u);URLS.delete(it.id)}}saveJ();drawJobs()};
 async function makeJob(qty,label){const A=area(),meta={m:ST.m,name:item().n,det:detail(A),item:ST.item,fit:ST.fit,size:ST.size};if(!LY.length){$('addMsg').textContent='Add a logo or text first.';return null}
  let JK=600/2.54;if(A.w*A.h*JK*JK>40e6)JK=CM;const c=designCanvas(A,JK);let out=c,w=A.w,h=A.h,ox0=0,oy0=0;
- const exact=ST.m==='sub'&&(A.fp||A.full||A.wrap),doTrim=!exact&&(A.trim||(ST.tight!==false&&!(ST.bg&&ST.m==='sub')));
+ const exact=(ST.m==='sub'&&(A.fp||A.full||A.wrap))||!!item().custom,doTrim=!exact&&(A.trim||(ST.tight!==false&&!(ST.bg&&ST.m==='sub')));
  if(doTrim){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
   for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>8){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
   if(x1<0){$('addMsg').textContent='The design is outside the print area.';return null}
@@ -1513,7 +1527,7 @@ $('qCsv').onclick=async()=>{if(!J.length)return;const q=quote(),c=v=>`"${String(
 const dbAll=st=>new Promise(r=>{try{const q=DB.transaction(st).objectStore(st).getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}});
 const dbPut=(st,v)=>new Promise(r=>{try{const t=DB.transaction(st,'readwrite');t.objectStore(st).put(v);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}});
 const dbDel=(st,id)=>new Promise(r=>{try{const t=DB.transaction(st,'readwrite');t.objectStore(st).delete(id);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}});
-async function serialLayers(arr){const ls=[];for(const L of(arr||LY)){const o={id:L.id,t:L.t,name:L.name,x:L.x,y:L.y,w:L.w,rot:L.rot,txt:L.txt,font:L.font,col:L.col,wt:L.wt,bg:L.bg,crop:L.crop,fx:L.fx,fy:L.fy,hid:L.hid,lock:L.lock,shp:L.shp||'',rad:L.rad,it:L.it,up:L.up,al:L.al,ls:L.ls,lsp:L.lsp,st:L.st,sc:L.sc,arc:L.arc};
+async function serialLayers(arr){const ls=[];for(const L of(arr||LY)){const o={id:L.id,t:L.t,name:L.name,x:L.x,y:L.y,w:L.w,rot:L.rot,txt:L.txt,font:L.font,col:L.col,wt:L.wt,bg:L.bg,crop:L.crop,fx:L.fx,fy:L.fy,hid:L.hid,lock:L.lock,shp:L.shp||'',rad:L.rad,sy:L.sy,free:L.free,it:L.it,up:L.up,al:L.al,ls:L.ls,lsp:L.lsp,st:L.st,sc:L.sc,arc:L.arc};
  if(L.t==='img'){if(!L._rb)L._rb=await new Promise(r=>L.raw.toBlob(r,'image/png'));o.raw=L._rb}ls.push(o)}return ls}
 async function deserialLayers(ls){const out=[];for(const o of ls){const L=Object.assign({},o,{aim:null,man:null});if(o.t==='img'){const bm=await createImageBitmap(o.raw),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);L.raw=c;L._rb=o.raw;L.bg=Object.assign(bgDef(),o.bg||{});compose(L)}else L.src=textCanvas(L);L.id=++lid;out.push(L)}return out}
 /* orders */
@@ -1796,5 +1810,41 @@ let _lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-_lt<3
 .txp .sl{display:grid;grid-template-columns:92px 1fr 46px auto;align-items:center;gap:8px;font-size:13px;color:#cfcfcf}.txp .sl output{text-align:right;font-variant-numeric:tabular-nums;color:#9a9a9a;font-size:12px}
 .txp.flash{animation:txf 1.2s ease}@keyframes txf{0%{border-color:#ecebe7;background:rgba(236,235,231,.08)}100%{background:transparent}}
 </style>
+<style>
+.vtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.vnum{margin:0;font-family:"Gilda Display",serif;font-size:22px}
+#verChk.ok{color:#9fd9a8}#verChk.new{color:#ffd27a}
+#verLog summary{cursor:pointer;font-size:14px;color:var(--ink);min-height:36px;display:flex;align-items:center}
+.vlog{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:12px;max-height:46vh;overflow:auto}.vlog>li{border-left:2px solid var(--line2);padding:2px 0 2px 12px}.vlog>li:first-child{border-left-color:#ecebe7}
+.vlog b{font-weight:600}.vlog .d{color:var(--mut);font-size:12px;margin-left:6px}.vlog ol{margin:6px 0 0;padding-left:18px;color:#cfcfcf;font-size:13.5px;line-height:1.45}
+</style>
+<script>
+const APP_VER='3.1';
+const CHANGES=[
+ ['3.1','28 Dec 2026',['Free size for layers: press Keep proportions to unlock it, then type any width and height, for example 23.5 × 5.5 cm. The image stretches to exactly that size.','Original shape puts a stretched image back to its own proportions.']],
+ ['3.0','28 Dec 2026',['Custom size is now first in the item list: type any width and height, for example 23.5 × 5.5 cm, in sublimation, DTF or UV DTF.','Custom sizes print at exactly the size typed.','Height from image matches the size to the image shape; Fit image to size fits the image inside the size.']],
+ ['2.9','28 Dec 2026',['Version and updates list in Settings, with a check that you have the latest online version.']],
+ ['2.8','28 Dec 2026',['Sublimation items printed edge to edge (coasters, mugs, mouse pads, puzzles, boards) now print at exactly the size set.','Coaster print area is 10 × 10 cm, the same as the coaster.','The print PDF asks for Actual size / 100%, with a reminder under Print file PDF.','New item: rubber mouse pad 19 × 24 cm.']],
+ ['2.7','22 Dec 2026',['New item: Full paper sheet (A4 or A3) for a clean full page design in sublimation, printed with no margin.']],
+ ['2.6','21 Dec 2026',['New text tool: the typing box opens as soon as you add text, multi-line text, 17 fonts including 6 Arabic, weights, italic, capitals, colours, letter and line spacing, outline and curve.']],
+ ['2.5','21 Dec 2026',['Shape option for images: square, round corners, circle or oval.']],
+ ['2.4','20 Dec 2026',['iPhone fix: the page no longer zooms in when you tap or pinch.']],
+ ['2.3','20 Dec 2026',['Phone layout: bottom tabs, one-row tools, foldable panels, floating Add to job, two-finger resize and rotate.']],
+ ['2.2','20 Dec 2026',['PDFs open at the right sheet size in CorelDRAW, with one PDF per sheet as an option.','DTF 30 × 100 cm sheet.','Sharper, more reliable PNG export with a size check.']],
+ ['2.1','18 Dec 2026',['Export PNG, TIFF and JPG at print resolution, with a transparent background.','Transparent PDF export and PDF import for designs and ready gang sheets.','Warning for images with a fake transparent background, and one-click white background removal.']],
+ ['2.0','Before 18 Dec 2026',['Offline version and install as an app.','Edit a design after adding it to a job; move, rotate, copy and remove prints on the sheet.','New items: wooden board A4, puzzles A5 and A4, ceramic and rubber coasters.','Smart background remover, align tools, multi-select, smoother handles.','Print only the design, not the empty space.']],
+ ['1.0','Dec 2026',['First version: true-scale design for sublimation, DTF and UV DTF, 360° mockups, gang sheets, print PDF and job ticket.','Quote calculator with supplier prices, orders, library, backups, cloud save and client approval links.','Photoshop-style layout, history and activity log, printer and press guide.']]];
+(()=>{const $=id=>document.getElementById(id);
+ $('verNum').textContent=`Version ${APP_VER} · ${CHANGES[0][1]}`;
+ $('verList').innerHTML=CHANGES.map(([v,d,l])=>`<li><b>Version ${v}</b><span class="d">${d}</span><ol>${l.map(t=>`<li>${t}</li>`).join('')}</ol></li>`).join('');
+ const chk=async()=>{const m=$('verChk');m.className='hint';
+  if(!/^https?:/.test(location.protocol)){m.textContent='This is the offline copy. Open print.kovagency.com to check for updates.';return}
+  m.textContent='Checking the online version…';
+  try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text(),g=t.match(/const APP_VER='([^']+)'/);
+   if(!g)throw 0;if(g[1]===APP_VER){m.textContent='You have the latest version online.';m.classList.add('ok')}
+   else{m.innerHTML=`Version ${g[1]} is online. <a href="#" id="verRl">Reload to update</a>`;m.classList.add('new');$('verRl').onclick=e=>{e.preventDefault();location.reload()}}}
+  catch(_){m.textContent='Could not reach the site to check. Try again when you are online.'}};
+ $('verBtn').onclick=chk;
+ new MutationObserver(()=>{if(!$('set').hidden)chk()}).observe($('set'),{attributes:true,attributeFilter:['hidden']});})();
+</script>
 </body>
 </html>
